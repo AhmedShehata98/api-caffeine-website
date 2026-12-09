@@ -1,0 +1,85 @@
+---
+interface Props {
+  releasesUrl: string;
+}
+
+const { releasesUrl } = Astro.props;
+---
+
+<footer class="site-footer section-divider">
+  <div class="shell footer-inner">
+    <div class="footer-brand">
+      <a class="footer-logo" href="#home">
+        <img src="/api-caffeine.png" alt="" width="20" height="20" />
+        <span>API Caffeine</span>
+      </a>
+      <span class="footer-note">Lightweight desktop API client &amp; MCP Lab.</span>
+    </div>
+
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="#home">Home</a>
+      <a href="#overview">Overview</a>
+      <a href="#features">Features</a>
+      <a href="#download">Download</a>
+      <a href={releasesUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: 2rem;
+    background: var(--bg-canvas);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+
+  .footer-brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--text-primary);
+  }
+
+  .footer-note {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.25rem;
+  }
+
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    transition: color var(--dur-fast) var(--ease-out-expo);
+  }
+
+  .footer-links a:hover {
+    color: var(--text-primary);
+  }
+</style>

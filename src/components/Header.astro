@@ -1,0 +1,257 @@
+---
+const navLinks = [
+  { href: "#home", label: "Home", id: "home" },
+  { href: "#overview", label: "Overview", id: "overview" },
+  { href: "#features", label: "Features", id: "features" },
+  { href: "#changelog", label: "Changelog", id: "changelog" },
+  { href: "#download", label: "Download", id: "download" },
+];
+---
+
+<header class="site-header" id="top-header">
+  <div class="shell header-inner">
+    <a class="brand" href="#home">
+      <span class="brand-icon">
+        <img src="/api-caffeine.png" alt="" width="24" height="24" />
+      </span>
+      <span class="brand-name">API Caffeine</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      {
+        navLinks.map((link) => (
+          <a class="nav-link" href={link.href} data-nav-target={link.id}>
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header-actions">
+      <a class="btn btn-primary btn-compact header-cta" href="#download">
+        Download
+      </a>
+      <button
+        type="button"
+        class="menu-toggle"
+        id="mobile-menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Open navigation menu"
+      >
+        <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-drawer" id="mobile-nav-drawer" hidden>
+    <nav class="shell mobile-nav" aria-label="Mobile navigation">
+      {
+        navLinks.map((link) => (
+          <a class="mobile-nav-link" href={link.href} data-mobile-link>
+            {link.label}
+          </a>
+        ))
+      }
+      <a class="btn btn-primary mobile-drawer-cta" href="#download" data-mobile-link>
+        Download for Desktop
+      </a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgb(18 15 28 / 0.8);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 64px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+  }
+
+  .brand-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--border-medium);
+    background: var(--bg-surface);
+  }
+
+  .brand-icon img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.85rem;
+    border-radius: var(--radius-control);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition:
+      color var(--dur-fast) var(--ease-out-expo),
+      background-color var(--dur-fast) var(--ease-out-expo);
+  }
+
+  .nav-link:hover,
+  .nav-link.is-active {
+    color: var(--text-primary);
+  }
+
+  .nav-link.is-active {
+    background: rgb(245 242 250 / 0.06);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease-out-expo);
+  }
+
+  .menu-toggle:hover {
+    border-color: var(--border-strong);
+  }
+
+  .menu-toggle .icon-close {
+    display: none;
+  }
+
+  .menu-toggle[aria-expanded="true"] .icon-menu {
+    display: none;
+  }
+
+  .menu-toggle[aria-expanded="true"] .icon-close {
+    display: block;
+  }
+
+  .mobile-drawer {
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-canvas);
+    padding-block: 0.75rem 1.25rem;
+  }
+
+  .mobile-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .mobile-nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border-radius: var(--radius-control);
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .mobile-nav-link:hover {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+  }
+
+  .mobile-drawer-cta {
+    margin-top: 0.5rem;
+    width: 100%;
+  }
+
+  @media (max-width: 767px) {
+    .desktop-nav,
+    .header-cta {
+      display: none;
+    }
+
+    .menu-toggle {
+      display: inline-flex;
+    }
+  }
+</style>
+
+<script>
+  const toggleBtn = document.getElementById("mobile-menu-toggle");
+  const drawer = document.getElementById("mobile-nav-drawer");
+
+  if (toggleBtn && drawer) {
+    const closeMenu = () => {
+      toggleBtn.setAttribute("aria-expanded", "false");
+      toggleBtn.setAttribute("aria-label", "Open navigation menu");
+      drawer.hidden = true;
+    };
+
+    toggleBtn.addEventListener("click", () => {
+      const isOpen = toggleBtn.getAttribute("aria-expanded") === "true";
+      if (isOpen) {
+        closeMenu();
+      } else {
+        toggleBtn.setAttribute("aria-expanded", "true");
+        toggleBtn.setAttribute("aria-label", "Close navigation menu");
+        drawer.hidden = false;
+      }
+    });
+
+    drawer.querySelectorAll("[data-mobile-link]").forEach((link) => {
+      link.addEventListener("click", closeMenu);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !drawer.hidden) {
+        closeMenu();
+        toggleBtn.focus();
+      }
+    });
+  }
+</script>

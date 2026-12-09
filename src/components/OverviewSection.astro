@@ -1,0 +1,550 @@
+---
+const nodes = [
+  {
+    id: "collections",
+    tabId: "curl",
+    title: "Collections",
+    meta: "GET · POST · GraphQL",
+    summary: "Group endpoints, run pre-request scripts, and import raw cURL, OpenAPI v3, Swagger, or Postman dumps.",
+  },
+  {
+    id: "environments",
+    tabId: "pipeline",
+    title: "Environments",
+    meta: "{{baseUrl}} · Secrets",
+    summary: "Reuse scoped variables across dev and staging, mask sensitive values, and enforce confirmation on production.",
+  },
+  {
+    id: "pipelines",
+    tabId: "pipeline",
+    title: "Pipelines",
+    meta: "Chained requests",
+    summary: "Connect requests into deterministic sequences so auth tokens and outputs flow automatically between steps.",
+  },
+  {
+    id: "mcp",
+    tabId: "mcp",
+    title: "MCP Lab",
+    meta: "Tools · Resources",
+    summary: "Connect Model Context Protocol servers and inspect tools, schemas, and resources in the same desktop app.",
+  },
+];
+
+const snippets = {
+  curl: {
+    label: "cURL Import",
+    status: "Imported · Ready",
+    raw: `curl -X POST https://{{baseUrl}}/v1/sessions \\
+  -H "Authorization: Bearer {{apiToken}}" \\
+  -H "Content-Type: application/json" \\
+  -d '{"environment": "dev", "followRedirects": true}'`,
+  },
+  pipeline: {
+    label: "Pipeline Flow",
+    status: "200 OK · 2 steps",
+    raw: `# Step 1 -> Authenticate & capture token
+POST https://{{baseUrl}}/oauth/token
+
+# Step 2 -> Reuse environment context in sequence
+GET  https://{{baseUrl}}/v1/collections
+# Production guard: confirmation required before run`,
+  },
+  mcp: {
+    label: "MCP Lab",
+    status: "Connected · stdio",
+    raw: `{
+  "server": "api-caffeine-mcp",
+  "transport": "stdio",
+  "capabilities": ["tools", "resources"],
+  "status": "ready"
+}`,
+  },
+};
+---
+
+<section class="section section-divider overview-section" id="overview" aria-labelledby="overview-heading">
+  <div class="shell">
+    <div class="section-header" data-reveal>
+      <p class="section-kicker">Connected workflow</p>
+      <h2 id="overview-heading" class="section-title">
+        From single requests to connected pipelines and MCP tools.
+      </h2>
+      <p class="section-lead">
+        Move cleanly between organizing requests, switching environment variables, chaining multi-step pipelines, and testing MCP servers without leaving your keyboard.
+      </p>
+    </div>
+
+    <div class="workflow-board" data-reveal>
+      <div class="workflow-track" role="group" aria-label="API Caffeine connected workflow">
+        {
+          nodes.map((node, index) => (
+            <>
+              <button
+                type="button"
+                class:list={["workflow-node", { "is-active": index === 0 }]}
+                data-node-btn={node.id}
+                data-sync-tab={node.tabId}
+                aria-pressed={index === 0 ? "true" : "false"}
+              >
+                <div class="node-head">
+                  <span class="node-icon" aria-hidden="true">
+                    {node.id === "collections" && (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+                      </svg>
+                    )}
+                    {node.id === "environments" && (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3 3 8l9 5 9-5-9-5Z" />
+                        <path d="m3 12 9 5 9-5" />
+                        <path d="m3 16 9 5 9-5" />
+                      </svg>
+                    )}
+                    {node.id === "pipelines" && (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="6" cy="6" r="2.5" />
+                        <circle cx="18" cy="6" r="2.5" />
+                        <circle cx="12" cy="18" r="2.5" />
+                        <path d="M6 8.5V11a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V8.5M12 14v1.5" />
+                      </svg>
+                    )}
+                    {node.id === "mcp" && (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="2.5" />
+                        <circle cx="12" cy="4.5" r="1.5" />
+                        <circle cx="19" cy="8.5" r="1.5" />
+                        <circle cx="19" cy="15.5" r="1.5" />
+                        <circle cx="12" cy="19.5" r="1.5" />
+                        <circle cx="5" cy="15.5" r="1.5" />
+                        <circle cx="5" cy="8.5" r="1.5" />
+                        <path d="M12 9.5V6M14.2 10.7l3.5-1.5M14.2 13.3l3.5 1.5M12 14.5V18M9.8 13.3l-3.5 1.5M9.8 10.7 6.3 9.2" />
+                      </svg>
+                    )}
+                  </span>
+                  <span class="node-meta">{node.meta}</span>
+                </div>
+                <strong class="node-title">{node.title}</strong>
+                <p class="node-summary">{node.summary}</p>
+              </button>
+
+              {index < nodes.length - 1 && (
+                <div class="node-connector" aria-hidden="true">
+                  <svg class="connector-horizontal" viewBox="0 0 48 16" fill="none">
+                    <line x1="0" y1="8" x2="48" y2="8" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5" />
+                    <line class="pulse-line" x1="0" y1="8" x2="48" y2="8" stroke="#FF6A00" stroke-width="1.75" stroke-dasharray="10 38" stroke-linecap="round" />
+                    <circle cx="44" cy="8" r="2.5" fill="#FF6A00" />
+                  </svg>
+                  <svg class="connector-vertical" viewBox="0 0 16 36" fill="none">
+                    <line x1="8" y1="0" x2="8" y2="36" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5" />
+                    <line class="pulse-line-v" x1="8" y1="0" x2="8" y2="36" stroke="#FF6A00" stroke-width="1.75" stroke-dasharray="8 28" stroke-linecap="round" />
+                    <circle cx="8" cy="32" r="2.5" fill="#FF6A00" />
+                  </svg>
+                </div>
+              )}
+            </>
+          ))
+        }
+      </div>
+
+      <div class="code-panel" aria-label="Developer workflow code examples">
+        <div class="code-toolbar">
+          <div class="code-tabs" role="tablist" aria-label="Example format">
+            {
+              Object.entries(snippets).map(([key, item], index) => (
+                <button
+                  type="button"
+                  role="tab"
+                  class:list={["code-tab", { "is-active": index === 0 }]}
+                  id={`tab-${key}`}
+                  aria-selected={index === 0 ? "true" : "false"}
+                  aria-controls={`panel-${key}`}
+                  data-code-tab={key}
+                >
+                  {item.label}
+                </button>
+              ))
+            }
+          </div>
+
+          <div class="code-actions">
+            <span class="status-pill" id="overview-status-pill">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="overview-status-text">{snippets.curl.status}</span>
+            </span>
+            <button type="button" class="copy-btn" id="copy-snippet-btn" aria-label="Copy snippet">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span id="copy-snippet-label">Copy</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="code-panels">
+          {
+            Object.entries(snippets).map(([key, item], index) => (
+              <div
+                role="tabpanel"
+                id={`panel-${key}`}
+                aria-labelledby={`tab-${key}`}
+                data-code-panel={key}
+                data-status={item.status}
+                hidden={index !== 0}
+              >
+                <pre class="code-block"><code>{item.raw}</code></pre>
+              </div>
+            ))
+          }
+        </div>
+        <span class="sr-only" id="copy-live-region" aria-live="polite"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .workflow-board {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .workflow-track {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr) 36px minmax(0, 1fr) 36px minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .workflow-node {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 0.5rem;
+    padding: 1.15rem;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast) var(--ease-out-expo),
+      background-color var(--dur-fast) var(--ease-out-expo),
+      transform var(--dur-fast) var(--ease-out-expo);
+  }
+
+  .workflow-node:hover {
+    background: var(--bg-elevated);
+    border-color: var(--border-strong);
+  }
+
+  .workflow-node.is-active {
+    background: var(--bg-elevated);
+    border-color: var(--accent-border);
+    box-shadow: 0 0 0 1px rgb(255 106 0 / 0.14);
+  }
+
+  .node-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .node-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--border-medium);
+    background: var(--bg-canvas);
+    color: var(--accent);
+  }
+
+  .node-meta {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .node-title {
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .node-summary {
+    font-size: 0.855rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  .node-connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+  }
+
+  .connector-horizontal {
+    width: 100%;
+    height: 16px;
+  }
+
+  .connector-vertical {
+    display: none;
+    width: 16px;
+    height: 32px;
+  }
+
+  @keyframes signalFlowH {
+    from {
+      stroke-dashoffset: 48;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes signalFlowV {
+    from {
+      stroke-dashoffset: 36;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .pulse-line {
+    animation: signalFlowH 2.2s linear infinite;
+  }
+
+  .pulse-line-v {
+    animation: signalFlowV 2s linear infinite;
+  }
+
+  /* Code panel */
+  .code-panel {
+    border-radius: var(--radius-card);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-code);
+    overflow: hidden;
+  }
+
+  .code-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .code-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .code-tab {
+    min-height: 34px;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-control);
+    border: 1px solid transparent;
+    background: transparent;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+      color var(--dur-fast) var(--ease-out-expo),
+      background-color var(--dur-fast) var(--ease-out-expo),
+      border-color var(--dur-fast) var(--ease-out-expo);
+  }
+
+  .code-tab:hover {
+    color: var(--text-primary);
+  }
+
+  .code-tab.is-active {
+    background: var(--bg-elevated);
+    border-color: var(--border-medium);
+    color: var(--text-primary);
+  }
+
+  .code-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: var(--status-ok-bg);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--status-ok);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    min-height: 34px;
+    padding: 0.35rem 0.7rem;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--border-medium);
+    background: var(--bg-canvas);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+      color var(--dur-fast) var(--ease-out-expo),
+      border-color var(--dur-fast) var(--ease-out-expo);
+  }
+
+  .copy-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+
+  .code-block {
+    margin: 0;
+    padding: 1.15rem 1.25rem;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    line-height: 1.65;
+    color: var(--text-primary);
+  }
+
+  @media (max-width: 980px) {
+    .workflow-track {
+      grid-template-columns: 1fr;
+    }
+
+    .connector-horizontal {
+      display: none;
+    }
+
+    .connector-vertical {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  const nodeBtns = document.querySelectorAll<HTMLButtonElement>("[data-node-btn]");
+  const tabBtns = document.querySelectorAll<HTMLButtonElement>("[data-code-tab]");
+  const panels = document.querySelectorAll<HTMLElement>("[data-code-panel]");
+  const statusText = document.getElementById("overview-status-text");
+  const copyBtn = document.getElementById("copy-snippet-btn");
+  const copyLabel = document.getElementById("copy-snippet-label");
+  const copyLive = document.getElementById("copy-live-region");
+
+  let activeTab = "curl";
+
+  const selectTab = (tabId: string) => {
+    activeTab = tabId;
+    tabBtns.forEach((btn) => {
+      const selected = btn.dataset.codeTab === tabId;
+      btn.classList.toggle("is-active", selected);
+      btn.setAttribute("aria-selected", selected ? "true" : "false");
+    });
+
+    panels.forEach((panel) => {
+      const match = panel.dataset.codePanel === tabId;
+      panel.hidden = !match;
+      if (match && statusText && panel.dataset.status) {
+        statusText.textContent = panel.dataset.status;
+      }
+    });
+  };
+
+  nodeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      nodeBtns.forEach((item) => {
+        const isCurrent = item === btn;
+        item.classList.toggle("is-active", isCurrent);
+        item.setAttribute("aria-pressed", isCurrent ? "true" : "false");
+      });
+
+      const syncTab = btn.dataset.syncTab;
+      if (syncTab) {
+        selectTab(syncTab);
+      }
+    });
+  });
+
+  tabBtns.forEach((btn, idx) => {
+    btn.addEventListener("click", () => {
+      const tabId = btn.dataset.codeTab;
+      if (tabId) {
+        selectTab(tabId);
+      }
+    });
+
+    btn.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      event.preventDefault();
+      const step = event.key === "ArrowRight" ? 1 : -1;
+      const next = tabBtns[(idx + step + tabBtns.length) % tabBtns.length];
+      next.focus();
+      if (next.dataset.codeTab) selectTab(next.dataset.codeTab);
+    });
+  });
+
+  if (copyBtn && copyLabel) {
+    let resetTimer: number | undefined;
+
+    copyBtn.addEventListener("click", async () => {
+      const activePanel = document.querySelector<HTMLElement>(`[data-code-panel="${activeTab}"]`);
+      const text = activePanel?.textContent?.trim() ?? "";
+      if (!text) return;
+
+      try {
+        await navigator.clipboard.writeText(text);
+        copyLabel.textContent = "Copied";
+        if (copyLive) copyLive.textContent = "Snippet copied to clipboard.";
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
+          copyLabel.textContent = "Copy";
+          if (copyLive) copyLive.textContent = "";
+        }, 1800);
+      } catch {
+        copyLabel.textContent = "Unavailable";
+      }
+    });
+  }
+</script>

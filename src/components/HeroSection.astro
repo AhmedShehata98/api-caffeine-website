@@ -1,0 +1,376 @@
+---
+import type { GitHubRelease, ReleaseAsset } from "../services/github";
+import { getReleaseName, getReleasePlatform } from "../utils/get-release-name";
+import type { DesktopPlatform } from "../utils/detect-platform";
+
+interface Props {
+  release: GitHubRelease | null;
+}
+
+interface PlatformPackage {
+  url: string;
+  fileName: string;
+  isPreferred?: boolean;
+}
+
+const { release } = Astro.props;
+const version = release?.tag_name ?? null;
+
+const preferredExtension: Record<DesktopPlatform, RegExp> = {
+  Windows: /\.exe$/i,
+  Mac: /\.dmg$/i,
+  Linux: /\.(appimage|deb|tar\.gz)$/i,
+};
+
+const platformPackages: Partial<Record<DesktopPlatform, PlatformPackage>> = {};
+for (const asset of (release?.assets ?? []) as ReleaseAsset[]) {
+  const platform = getReleasePlatform(asset.name);
+  if (platform === "Unknown") continue;
+
+  const existing = platformPackages[platform];
+  const isPreferred = preferredExtension[platform].test(asset.name);
+  if (!existing || (isPreferred && !existing.isPreferred)) {
+    platformPackages[platform] = {
+      url: asset.browser_download_url,
+      fileName: getReleaseName(asset.name),
+      isPreferred,
+    };
+  }
+}
+
+const serializedPackages = JSON.stringify(
+  Object.fromEntries(
+    Object.entries(platformPackages).map(([key, pkg]) => [
+      key,
+      { url: pkg.url, fileName: pkg.fileName },
+    ]),
+  ),
+);
+---
+
+<section class="hero" id="home" aria-labelledby="hero-heading">
+  <div class="hero-backdrop" aria-hidden="true">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+  </div>
+
+  <div class="shell hero-inner">
+    <div class="hero-copy hero-stagger-1">
+      <p class="hero-badge">
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span>{version ? `${version} · Desktop workspace` : "Desktop API workspace"}</span>
+      </p>
+
+      <h1 id="hero-heading" class="hero-title">Your APIs, in focus.</h1>
+
+      <p class="hero-subtitle">
+        Send requests, manage environments, chain pipelines, and inspect MCP servers in one lightweight, distraction-free desktop client.
+      </p>
+
+      <div class="hero-actions">
+        <a
+          class="btn btn-primary"
+          href="#download"
+          id="hero-download-btn"
+          data-platform-packages={serializedPackages}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16" />
+          </svg>
+          <span id="hero-download-label">Download for Desktop</span>
+        </a>
+        <a class="btn btn-secondary" href="#overview">
+          <span>Explore workflow</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14m-6-6 6 6-6 6" />
+          </svg>
+        </a>
+      </div>
+
+      <p class="hero-platforms" id="hero-platforms-note">
+        Available for Windows, macOS, and Linux
+      </p>
+    </div>
+
+    <div class="hero-showcase hero-stagger-2">
+      <figure class="screenshot-frame" data-spotlight>
+        <img
+          src="/screenshots/home.png"
+          alt="API Caffeine desktop workspace showing collections sidebar, quick actions for new requests, cURL/Postman import, and MCP Lab"
+          width="1583"
+          height="992"
+          fetchpriority="high"
+        />
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    padding-block: clamp(3.25rem, 6.5vw, 5.5rem) clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  .hero-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgb(245 242 250 / 0.14) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse 72% 58% at 50% 24%, #000 15%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 72% 58% at 50% 24%, #000 15%, transparent 80%);
+  }
+
+  .hero-glow {
+    position: absolute;
+    top: -180px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(920px, 110vw);
+    height: 480px;
+    background: radial-gradient(
+      ellipse at center,
+      rgb(255 106 0 / 0.14) 0%,
+      rgb(122 82 214 / 0.08) 42%,
+      transparent 72%
+    );
+    filter: blur(24px);
+  }
+
+  .hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 680px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.32rem 0.85rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-medium);
+    background: rgb(26 22 39 / 0.85);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .badge-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgb(255 106 0 / 0.2);
+  }
+
+  .hero-title {
+    margin-top: 1.35rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 6.4vw, 4.35rem);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+    color: var(--text-primary);
+  }
+
+  .hero-subtitle {
+    margin-top: 1.15rem;
+    max-width: 54ch;
+    font-size: clamp(1rem, 1.5vw, 1.125rem);
+    line-height: 1.65;
+    color: var(--text-secondary);
+    text-wrap: pretty;
+  }
+
+  .hero-actions {
+    margin-top: 1.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .hero-platforms {
+    margin-top: 0.95rem;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  .hero-platforms :global(.hero-package-name) {
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+  }
+
+  .hero-platforms :global(.hero-all-platforms) {
+    color: var(--text-secondary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .hero-platforms :global(.hero-all-platforms:hover) {
+    color: var(--text-primary);
+  }
+
+  .hero-showcase {
+    width: 100%;
+    max-width: 1040px;
+    margin-top: clamp(2.5rem, 5vw, 3.75rem);
+  }
+
+  .screenshot-frame {
+    position: relative;
+    padding: 1px;
+    border-radius: var(--radius-frame);
+    background: linear-gradient(
+      180deg,
+      rgb(245 242 250 / 0.16) 0%,
+      rgb(245 242 250 / 0.06) 45%,
+      rgb(245 242 250 / 0.03) 100%
+    );
+    box-shadow:
+      0 32px 80px -24px rgb(5 3 12 / 0.85),
+      0 0 0 1px rgb(255 106 0 / 0.05);
+    overflow: hidden;
+  }
+
+  .screenshot-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      420px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+      rgb(255 106 0 / 0.22),
+      transparent 65%
+    );
+    opacity: var(--spot-opacity, 0);
+    transition: opacity var(--dur-base) var(--ease-out-expo);
+    pointer-events: none;
+  }
+
+  .screenshot-frame img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    border-radius: calc(var(--radius-frame) - 1px);
+    background: var(--bg-surface);
+  }
+
+  @keyframes heroEnter {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .hero-stagger-1 {
+    animation: heroEnter 0.55s var(--ease-out-expo) both;
+  }
+
+  .hero-stagger-2 {
+    animation: heroEnter 0.65s var(--ease-out-expo) 0.09s both;
+  }
+
+  @media (max-width: 540px) {
+    .hero-actions {
+      width: 100%;
+      flex-direction: column;
+    }
+
+    .hero-actions .btn {
+      width: 100%;
+    }
+
+    .screenshot-frame {
+      border-radius: 12px;
+    }
+
+    .screenshot-frame img {
+      border-radius: 11px;
+    }
+  }
+</style>
+
+<script>
+  import {
+    detectClientPlatform,
+    formatPlatformLabel,
+    type DesktopPlatform,
+  } from "../utils/detect-platform";
+
+  const downloadBtn = document.getElementById("hero-download-btn") as HTMLAnchorElement | null;
+  const downloadLabel = document.getElementById("hero-download-label");
+  const platformsNote = document.getElementById("hero-platforms-note");
+
+  if (downloadBtn && downloadLabel) {
+    const rawPackages = downloadBtn.dataset.platformPackages;
+    const packages = rawPackages
+      ? (JSON.parse(rawPackages) as Partial<Record<DesktopPlatform, { url: string; fileName: string }>>)
+      : {};
+    const detected = detectClientPlatform();
+    const matched = detected ? packages[detected] : undefined;
+
+    if (detected && matched) {
+      const osName = formatPlatformLabel(detected);
+      downloadBtn.href = matched.url;
+      downloadBtn.setAttribute("download", matched.fileName);
+      downloadBtn.setAttribute("aria-label", `Download ${matched.fileName} for ${osName}`);
+      downloadBtn.title = matched.fileName;
+      downloadLabel.textContent = `Download for ${osName}`;
+
+      if (platformsNote) {
+        platformsNote.innerHTML = "";
+        const fileSpan = document.createElement("span");
+        fileSpan.className = "hero-package-name";
+        fileSpan.textContent = matched.fileName;
+        const sep = document.createTextNode(" · ");
+        const allLink = document.createElement("a");
+        allLink.href = "#download";
+        allLink.className = "hero-all-platforms";
+        allLink.textContent = "Other platforms";
+        platformsNote.append(fileSpan, sep, allLink);
+      }
+    }
+  }
+
+  const spotlight = document.querySelector<HTMLElement>("[data-spotlight]");
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (spotlight && !prefersReducedMotion) {
+    spotlight.addEventListener("pointermove", (event) => {
+      const rect = spotlight.getBoundingClientRect();
+      spotlight.style.setProperty("--spot-x", `${event.clientX - rect.left}px`);
+      spotlight.style.setProperty("--spot-y", `${event.clientY - rect.top}px`);
+      spotlight.style.setProperty("--spot-opacity", "1");
+    });
+
+    spotlight.addEventListener("pointerleave", () => {
+      spotlight.style.setProperty("--spot-opacity", "0");
+    });
+  }
+</script>

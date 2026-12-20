@@ -4,8 +4,8 @@ interface FeatureItem {
   title: string;
   shortcut?: string;
   description: string;
-  image: string;
-  alt: string;
+  image?: string;
+  alt?: string;
   span: "half" | "third";
 }
 
@@ -34,7 +34,7 @@ const features: FeatureItem[] = [
     id: "pipelines",
     title: "Request pipelines",
     description:
-      "Chain related API calls into repeatable sequences so multi-step workflows run in order from one place.",
+      "Chain related API calls into repeatable sequences, pass values between steps, and add assertions. Edit steps in place, check for missing values before running, and keep drafts while you navigate.",
     image: "/screenshots/pipelines.png",
     alt: "API Caffeine Pipelines workspace with Create pipeline action to organize sequential requests",
     span: "third",
@@ -57,6 +57,21 @@ const features: FeatureItem[] = [
     image: "/screenshots/settings.png",
     alt: "API Caffeine Settings view showing Appearance theme switcher, Request defaults timeout, Follow redirects, and Network proxy toggles",
     span: "third",
+  },
+  {
+    id: "collaboration",
+    title: "Accounts & team collaboration",
+    shortcut: "v2.0",
+    description:
+      "Sign in with GitHub and work in personal or company organizations with teams, projects, and roles. Invite people with a link, see who is online, watch changes land live, and review a 90-day audit log. Secret values stay on each device.",
+    span: "half",
+  },
+  {
+    id: "schema-testing",
+    title: "Response schema testing",
+    description:
+      "Validate responses against a JSON Schema with issue paths and body navigation. Explore bodies in a JSON mind map, switch between Pretty and Raw views, and search or copy results.",
+    span: "half",
   },
 ];
 ---
@@ -85,6 +100,7 @@ const features: FeatureItem[] = [
               <p>{item.description}</p>
             </div>
 
+            {item.image && (
             <button
               type="button"
               class="shot-trigger"
@@ -110,6 +126,7 @@ const features: FeatureItem[] = [
                 <span>Expand</span>
               </span>
             </button>
+            )}
           </article>
         ))
       }

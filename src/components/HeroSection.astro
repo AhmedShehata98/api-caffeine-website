@@ -1,107 +1,102 @@
 ---
-import type { GitHubRelease, ReleaseAsset } from "../services/github";
-import { getReleaseName, getReleasePlatform } from "../utils/get-release-name";
-import type { DesktopPlatform } from "../utils/detect-platform";
+import Icon from "./Icon.astro";
+import type { GitHubRelease } from "../services/github";
+import { getFileSize } from "../utils/get-file-size";
+import { getPlatformDownloads } from "../utils/get-platform-downloads";
 
 interface Props {
   release: GitHubRelease | null;
 }
 
-interface PlatformPackage {
-  url: string;
-  fileName: string;
-  isPreferred?: boolean;
-}
-
 const { release } = Astro.props;
-const version = release?.tag_name ?? null;
 
-const preferredExtension: Record<DesktopPlatform, RegExp> = {
-  Windows: /\.exe$/i,
-  Mac: /\.dmg$/i,
-  Linux: /\.(appimage|deb|tar\.gz)$/i,
-};
-
-const platformPackages: Partial<Record<DesktopPlatform, PlatformPackage>> = {};
-for (const asset of (release?.assets ?? []) as ReleaseAsset[]) {
-  const platform = getReleasePlatform(asset.name);
-  if (platform === "Unknown") continue;
-
-  const existing = platformPackages[platform];
-  const isPreferred = preferredExtension[platform].test(asset.name);
-  if (!existing || (isPreferred && !existing.isPreferred)) {
-    platformPackages[platform] = {
-      url: asset.browser_download_url,
-      fileName: getReleaseName(asset.name),
-      isPreferred,
-    };
-  }
-}
-
-const serializedPackages = JSON.stringify(
-  Object.fromEntries(
-    Object.entries(platformPackages).map(([key, pkg]) => [
-      key,
-      { url: pkg.url, fileName: pkg.fileName },
-    ]),
+const packages = Object.fromEntries(
+  getPlatformDownloads(release?.assets ?? []).flatMap(({ platform, label, asset }) =>
+    asset
+      ? [[platform, { url: asset.url, label, details: `${asset.extension} · ${getFileSize(asset.size)}` }]]
+      : [],
   ),
 );
+
+const railIcons = ["folder", "layers", "pipeline", "flask"] as const;
 ---
 
-<section class="hero" id="home" aria-labelledby="hero-heading">
-  <div class="hero-backdrop" aria-hidden="true">
-    <div class="hero-grid"></div>
-    <div class="hero-glow"></div>
-  </div>
-
+<section class="hero" aria-labelledby="hero-heading">
   <div class="shell hero-inner">
-    <div class="hero-copy hero-stagger-1">
-      <p class="hero-badge">
-        <span class="badge-dot" aria-hidden="true"></span>
-        <span>{version ? `${version} · Desktop workspace` : "Desktop API workspace"}</span>
-      </p>
+    <p class="badge">{release && `${release.tag_name} · `}Windows · macOS · Linux</p>
 
-      <h1 id="hero-heading" class="hero-title">Your APIs, in focus.</h1>
+    <h1 class="hero-title" id="hero-heading">Send requests.<br />Skip the weight.</h1>
 
-      <p class="hero-subtitle">
-        Send requests, manage environments, chain pipelines, and inspect MCP servers in one lightweight, distraction-free desktop client.
-      </p>
+    <p class="lead hero-lead">
+      A fast, focused API client with pipelines, schema tests and an MCP Lab. Sign in with GitHub and your team is live.
+    </p>
 
-      <div class="hero-actions">
-        <a
-          class="btn btn-primary"
-          href="#download"
-          id="hero-download-btn"
-          data-platform-packages={serializedPackages}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16" />
-          </svg>
-          <span id="hero-download-label">Download for Desktop</span>
-        </a>
-        <a class="btn btn-secondary" href="#overview">
-          <span>Explore workflow</span>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14m-6-6 6 6-6 6" />
-          </svg>
-        </a>
-      </div>
-
-      <p class="hero-platforms" id="hero-platforms-note">
-        Available for Windows, macOS, and Linux
-      </p>
+    <div class="hero-actions">
+      <a
+        class="btn btn-primary btn-pill"
+        href="/download/"
+        id="hero-download"
+        data-packages={JSON.stringify(packages)}
+      >
+        <Icon name="download" />
+        <span id="hero-download-label">Download for desktop</span>
+      </a>
+      <a class="btn btn-pill" href="/download/#changelog">View changelog</a>
     </div>
 
-    <div class="hero-showcase hero-stagger-2">
-      <figure class="screenshot-frame" data-spotlight>
-        <img
-          src="/screenshots/home.png"
-          alt="API Caffeine desktop workspace showing collections sidebar, quick actions for new requests, cURL/Postman import, and MCP Lab"
-          width="1583"
-          height="992"
-          fetchpriority="high"
-        />
-      </figure>
+    <p class="hero-note" id="hero-note" hidden>
+      <span class="mono" id="hero-package"></span> · <a href="/download/">Other platforms</a>
+    </p>
+
+    <div
+      class="vignette app"
+      role="img"
+      aria-label="API Caffeine workspace: a GET request to {{base_url}}/users/42 returns 200 OK in 142 ms with a JSON body"
+    >
+      <div class="app-titlebar">
+        <span class="app-dots"><i></i><i></i><i></i></span>
+        <span class="mono c-muted truncate">API Caffeine — prod-api-workspace</span>
+        <span class="app-synced c-soft">Synced</span>
+      </div>
+      <div class="app-body">
+        <div class="app-rail">
+          {railIcons.map((name) => <span><Icon name={name} /></span>)}
+          <span><Icon name="settings" /></span>
+        </div>
+        <div class="app-main">
+          <div class="app-tabs">
+            <span class="is-active"><b class="method" data-method="GET">GET</b>Get User Profile</span>
+            <span class="c-muted"><b class="method" data-method="POST">POST</b>Create Session</span>
+          </div>
+          <div class="app-request">
+            <div class="app-url">
+              <span class="app-method"><b class="method" data-method="GET">GET</b><Icon name="chevron" size={14} /></span>
+              <span class="app-address mono truncate"><span class="chip chip-square chip-accent mono">{"{{base_url}}"}</span>/users/42</span>
+              <span class="app-send">Send</span>
+            </div>
+          </div>
+          <div class="app-response">
+            <div class="row row-between row-wrap app-status">
+              <span class="row row-wrap">
+                <span class="chip chip-success mono">200 OK</span>
+                <span class="mono c-soft">142 ms</span>
+                <span class="mono c-muted">24.8 KB</span>
+              </span>
+              <span class="row">
+                <span class="chip chip-square c-text">Pretty</span>
+                <span class="c-muted">Raw</span>
+              </span>
+            </div>
+            <pre class="app-json mono"><span class="c-muted">1</span>  {"{"}
+<span class="c-muted">2</span>    <span class="c-info">"id"</span>: <span class="c-warning">42</span>,
+<span class="c-muted">3</span>    <span class="c-info">"username"</span>: <span class="c-success">"ada_lovelace"</span>,
+<span class="c-muted">4</span>    <span class="c-info">"role"</span>: <span class="c-success">"principal_architect"</span>,
+<span class="c-muted">5</span>    <span class="c-info">"active"</span>: <span class="c-accent">true</span>,
+<span class="c-muted">6</span>    <span class="c-info">"permissions"</span>: [<span class="c-success">"pipelines:run"</span>, <span class="c-success">"mcp:inspect"</span>]
+<span class="c-muted">7</span>  {"}"}</pre>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -110,40 +105,20 @@ const serializedPackages = JSON.stringify(
   .hero {
     position: relative;
     isolation: isolate;
-    padding-block: clamp(3.25rem, 6.5vw, 5.5rem) clamp(3.5rem, 6vw, 5.5rem);
+    padding-block: clamp(3.5rem, 7vw, 6rem);
+    border-bottom: 1px solid var(--divider);
   }
 
-  .hero-backdrop {
+  .hero::before {
+    content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  .hero-grid {
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(rgb(245 242 250 / 0.14) 1px, transparent 1px);
-    background-size: 28px 28px;
-    mask-image: radial-gradient(ellipse 72% 58% at 50% 24%, #000 15%, transparent 80%);
-    -webkit-mask-image: radial-gradient(ellipse 72% 58% at 50% 24%, #000 15%, transparent 80%);
-  }
-
-  .hero-glow {
-    position: absolute;
-    top: -180px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(920px, 110vw);
-    height: 480px;
-    background: radial-gradient(
-      ellipse at center,
-      rgb(255 106 0 / 0.14) 0%,
-      rgb(122 82 214 / 0.08) 42%,
-      transparent 72%
-    );
-    filter: blur(24px);
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 100%, rgb(255 106 0 / 0.14), transparent 70%),
+      linear-gradient(var(--divider) 1px, transparent 1px) 50% 0 / 64px 64px,
+      linear-gradient(90deg, var(--divider) 1px, transparent 1px) 50% 0 / 64px 64px;
+    mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.55) 45%, #000);
   }
 
   .hero-inner {
@@ -153,224 +128,268 @@ const serializedPackages = JSON.stringify(
     text-align: center;
   }
 
-  .hero-copy {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    max-width: 680px;
-  }
-
-  .hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.32rem 0.85rem;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--border-medium);
-    background: rgb(26 22 39 / 0.85);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-  }
-
-  .badge-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 3px rgb(255 106 0 / 0.2);
-  }
-
   .hero-title {
-    margin-top: 1.35rem;
-    font-family: var(--font-display);
-    font-size: clamp(2.5rem, 6.4vw, 4.35rem);
+    margin-block: 2rem 1.5rem;
+    font-size: clamp(2.5rem, 8.5vw, 5.5rem);
     font-weight: 700;
-    line-height: 1.04;
+    line-height: 1;
     letter-spacing: -0.04em;
-    text-wrap: balance;
-    color: var(--text-primary);
   }
 
-  .hero-subtitle {
-    margin-top: 1.15rem;
-    max-width: 54ch;
-    font-size: clamp(1rem, 1.5vw, 1.125rem);
-    line-height: 1.65;
-    color: var(--text-secondary);
-    text-wrap: pretty;
+  .hero-lead {
+    max-width: 38rem;
+    font-size: 1rem;
   }
 
   .hero-actions {
-    margin-top: 1.85rem;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     justify-content: center;
     gap: 0.75rem;
+    margin-top: 2rem;
   }
 
-  .hero-platforms {
-    margin-top: 0.95rem;
+  .hero-note {
+    margin-top: 0.25rem;
     font-size: 0.8125rem;
-    color: var(--text-muted);
-  }
-
-  .hero-platforms :global(.hero-package-name) {
-    font-family: var(--font-mono);
     color: var(--text-secondary);
   }
 
-  .hero-platforms :global(.hero-all-platforms) {
-    color: var(--text-secondary);
+  .hero-note a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
 
-  .hero-platforms :global(.hero-all-platforms:hover) {
+  .hero-note a:hover {
     color: var(--text-primary);
   }
 
-  .hero-showcase {
+  .app {
     width: 100%;
-    max-width: 1040px;
-    margin-top: clamp(2.5rem, 5vw, 3.75rem);
+    max-width: 896px;
+    margin-top: 3rem;
+    text-align: left;
   }
 
-  .screenshot-frame {
-    position: relative;
-    padding: 1px;
-    border-radius: var(--radius-frame);
-    background: linear-gradient(
-      180deg,
-      rgb(245 242 250 / 0.16) 0%,
-      rgb(245 242 250 / 0.06) 45%,
-      rgb(245 242 250 / 0.03) 100%
-    );
-    box-shadow:
-      0 32px 80px -24px rgb(5 3 12 / 0.85),
-      0 0 0 1px rgb(255 106 0 / 0.05);
-    overflow: hidden;
+  .app-titlebar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    height: 36px;
+    padding-inline: 1rem;
+    border-bottom: 1px solid var(--divider);
+    background: var(--bg-page);
   }
 
-  .screenshot-frame::before {
+  .app-dots {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .app-dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--bg-nested);
+  }
+
+  .app-synced {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    gap: 0.375rem;
+    font-weight: 600;
+  }
+
+  .app-synced::before {
     content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(
-      420px circle at var(--spot-x, 50%) var(--spot-y, 0%),
-      rgb(255 106 0 / 0.22),
-      transparent 65%
-    );
-    opacity: var(--spot-opacity, 0);
-    transition: opacity var(--dur-base) var(--ease-out-expo);
-    pointer-events: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
   }
 
-  .screenshot-frame img {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    border-radius: calc(var(--radius-frame) - 1px);
+  .app-body {
+    display: flex;
+    min-height: 380px;
+  }
+
+  .app-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 0.75rem;
+    width: 56px;
+    padding-block: 0.75rem;
+    border-right: 1px solid var(--divider);
+    background: var(--bg-page);
+  }
+
+  .app-rail span {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    color: var(--text-muted);
+  }
+
+  .app-rail span:first-child {
+    border-color: var(--border);
+    background: var(--bg-panel);
+    color: var(--accent);
+  }
+
+  .app-rail span:last-child {
+    margin-top: auto;
+  }
+
+  .app-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .app-tabs {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.25rem;
+    height: 36px;
+    padding-inline: 0.5rem;
+    overflow: hidden;
+    border-bottom: 1px solid var(--divider);
+    background: var(--bg-page);
+  }
+
+  .app-tabs > span {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 32px;
+    padding-inline: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .app-tabs .is-active {
+    border-top: 2px solid var(--accent);
+    border-radius: var(--radius-control) var(--radius-control) 0 0;
+    background: var(--bg-panel);
+  }
+
+  .app-request {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--divider);
+    background: var(--bg-panel);
+  }
+
+  .app-url {
+    display: flex;
+    align-items: stretch;
+    height: 36px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background: var(--bg-nested);
+  }
+
+  .app-method,
+  .app-send {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 0.375rem;
+    padding-inline: 0.75rem;
+  }
+
+  .app-method {
+    border-right: 1px solid var(--border);
     background: var(--bg-surface);
+    color: var(--text-muted);
   }
 
-  @keyframes heroEnter {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  .app-address {
+    flex: 1;
+    align-self: center;
+    padding-inline: 0.75rem;
+    font-size: 0.8125rem;
   }
 
-  .hero-stagger-1 {
-    animation: heroEnter 0.55s var(--ease-out-expo) both;
+  .app-send {
+    padding-inline: 1rem;
+    background: var(--accent);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--on-accent);
   }
 
-  .hero-stagger-2 {
-    animation: heroEnter 0.65s var(--ease-out-expo) 0.09s both;
+  .app-response {
+    flex: 1;
+    padding: 0.75rem;
   }
 
-  @media (max-width: 540px) {
+  .app-status {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .app-json {
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    overflow: hidden;
+    border: 1px solid var(--divider);
+    border-radius: var(--radius-control);
+    background: var(--bg-page);
+    line-height: 1.75;
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 600px) {
     .hero-actions {
-      width: 100%;
       flex-direction: column;
+      align-self: stretch;
     }
 
-    .hero-actions .btn {
-      width: 100%;
+    .app-rail,
+    .app-dots,
+    .app-tabs > :not(.is-active) {
+      display: none;
     }
 
-    .screenshot-frame {
-      border-radius: 12px;
+    .app-titlebar {
+      grid-template-columns: minmax(0, 1fr) auto;
     }
 
-    .screenshot-frame img {
-      border-radius: 11px;
+    .app-body {
+      min-height: 0;
+    }
+
+    .app-json {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
   }
 </style>
 
 <script>
-  import {
-    detectClientPlatform,
-    formatPlatformLabel,
-    type DesktopPlatform,
-  } from "../utils/detect-platform";
+  import { detectClientPlatform, type DesktopPlatform } from "../utils/detect-platform";
 
-  const downloadBtn = document.getElementById("hero-download-btn") as HTMLAnchorElement | null;
-  const downloadLabel = document.getElementById("hero-download-label");
-  const platformsNote = document.getElementById("hero-platforms-note");
+  const button = document.getElementById("hero-download") as HTMLAnchorElement;
+  const packages: Partial<Record<DesktopPlatform, { url: string; label: string; details: string }>> =
+    JSON.parse(button.dataset.packages!);
+  const platform = detectClientPlatform();
+  const match = platform && packages[platform];
 
-  if (downloadBtn && downloadLabel) {
-    const rawPackages = downloadBtn.dataset.platformPackages;
-    const packages = rawPackages
-      ? (JSON.parse(rawPackages) as Partial<Record<DesktopPlatform, { url: string; fileName: string }>>)
-      : {};
-    const detected = detectClientPlatform();
-    const matched = detected ? packages[detected] : undefined;
-
-    if (detected && matched) {
-      const osName = formatPlatformLabel(detected);
-      downloadBtn.href = matched.url;
-      downloadBtn.setAttribute("download", matched.fileName);
-      downloadBtn.setAttribute("aria-label", `Download ${matched.fileName} for ${osName}`);
-      downloadBtn.title = matched.fileName;
-      downloadLabel.textContent = `Download for ${osName}`;
-
-      if (platformsNote) {
-        platformsNote.innerHTML = "";
-        const fileSpan = document.createElement("span");
-        fileSpan.className = "hero-package-name";
-        fileSpan.textContent = matched.fileName;
-        const sep = document.createTextNode(" · ");
-        const allLink = document.createElement("a");
-        allLink.href = "#download";
-        allLink.className = "hero-all-platforms";
-        allLink.textContent = "Other platforms";
-        platformsNote.append(fileSpan, sep, allLink);
-      }
-    }
-  }
-
-  const spotlight = document.querySelector<HTMLElement>("[data-spotlight]");
-  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  if (spotlight && !prefersReducedMotion) {
-    spotlight.addEventListener("pointermove", (event) => {
-      const rect = spotlight.getBoundingClientRect();
-      spotlight.style.setProperty("--spot-x", `${event.clientX - rect.left}px`);
-      spotlight.style.setProperty("--spot-y", `${event.clientY - rect.top}px`);
-      spotlight.style.setProperty("--spot-opacity", "1");
-    });
-
-    spotlight.addEventListener("pointerleave", () => {
-      spotlight.style.setProperty("--spot-opacity", "0");
-    });
+  if (match) {
+    button.href = match.url;
+    document.getElementById("hero-download-label")!.textContent = `Download for ${match.label}`;
+    document.getElementById("hero-package")!.textContent = match.details;
+    document.getElementById("hero-note")!.hidden = false;
   }
 </script>

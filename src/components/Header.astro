@@ -1,26 +1,28 @@
 ---
+import { repoUrl } from "../data/site";
+
 const navLinks = [
-  { href: "#home", label: "Home", id: "home" },
-  { href: "#overview", label: "Overview", id: "overview" },
-  { href: "#features", label: "Features", id: "features" },
-  { href: "#changelog", label: "Changelog", id: "changelog" },
-  { href: "#download", label: "Download", id: "download" },
+  { href: "/features/", label: "Features" },
+  { href: "/download/", label: "Download" },
+  { href: "/download/#changelog", label: "Changelog" },
+  { href: repoUrl, label: "GitHub" },
 ];
+
+const isCurrent = (href: string) =>
+  href.replace(/\/$/, "") === Astro.url.pathname.replace(/\/$/, "");
 ---
 
 <header class="site-header" id="top-header">
   <div class="shell header-inner">
-    <a class="brand" href="#home">
-      <span class="brand-icon">
-        <img src="/api-caffeine.png" alt="" width="24" height="24" />
-      </span>
-      <span class="brand-name">API Caffeine</span>
+    <a class="brand" href="/">
+      <img src="/api-caffeine.png" alt="" width="24" height="24" />
+      <span>API Caffeine</span>
     </a>
 
     <nav class="desktop-nav" aria-label="Primary navigation">
       {
         navLinks.map((link) => (
-          <a class="nav-link" href={link.href} data-nav-target={link.id}>
+          <a class="nav-link" href={link.href} aria-current={isCurrent(link.href) ? "page" : undefined}>
             {link.label}
           </a>
         ))
@@ -28,7 +30,7 @@ const navLinks = [
     </nav>
 
     <div class="header-actions">
-      <a class="btn btn-primary btn-compact header-cta" href="#download">
+      <a class="btn btn-primary header-cta" href="/download/">
         Download
       </a>
       <button
@@ -53,13 +55,13 @@ const navLinks = [
     <nav class="shell mobile-nav" aria-label="Mobile navigation">
       {
         navLinks.map((link) => (
-          <a class="mobile-nav-link" href={link.href} data-mobile-link>
+          <a class="mobile-nav-link" href={link.href} aria-current={isCurrent(link.href) ? "page" : undefined} data-mobile-link>
             {link.label}
           </a>
         ))
       }
-      <a class="btn btn-primary mobile-drawer-cta" href="#download" data-mobile-link>
-        Download for Desktop
+      <a class="btn btn-primary mobile-drawer-cta" href="/download/" data-mobile-link>
+        Download for desktop
       </a>
     </nav>
   </div>
@@ -70,16 +72,15 @@ const navLinks = [
     position: sticky;
     top: 0;
     z-index: 40;
-    background: rgb(18 15 28 / 0.8);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--divider);
+    background: rgb(15 19 22 / 0.95);
+    backdrop-filter: blur(8px);
   }
 
   .header-inner {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: space-between;
     gap: 1rem;
     min-height: 64px;
   }
@@ -87,87 +88,66 @@ const navLinks = [
   .brand {
     display: inline-flex;
     align-items: center;
+    justify-self: start;
     gap: 0.625rem;
     min-height: 44px;
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: 600;
-    letter-spacing: -0.025em;
+    font-weight: 700;
     white-space: nowrap;
-  }
-
-  .brand-icon {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-control);
-    border: 1px solid var(--border-medium);
-    background: var(--bg-surface);
-  }
-
-  .brand-icon img {
-    width: 20px;
-    height: 20px;
   }
 
   .desktop-nav {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 2rem;
   }
 
   .nav-link {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding: 0 0.85rem;
-    border-radius: var(--radius-control);
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--text-secondary);
-    transition:
-      color var(--dur-fast) var(--ease-out-expo),
-      background-color var(--dur-fast) var(--ease-out-expo);
+    transition: color var(--dur-fast) var(--ease-out-expo);
   }
 
-  .nav-link:hover,
-  .nav-link.is-active {
+  .nav-link:hover {
     color: var(--text-primary);
   }
 
-  .nav-link.is-active {
-    background: rgb(245 242 250 / 0.06);
+  .nav-link[aria-current],
+  .mobile-nav-link[aria-current] {
+    color: var(--accent);
+    font-weight: 600;
   }
 
   .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    grid-column: -2;
+    justify-self: end;
+  }
+
+  .header-cta {
+    min-height: 36px;
+    padding-inline: 1rem;
   }
 
   .menu-toggle {
     display: none;
-    align-items: center;
-    justify-content: center;
+    place-items: center;
     width: 44px;
     height: 44px;
     padding: 0;
+    border: 1px solid var(--border);
     border-radius: var(--radius-control);
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-surface);
+    background: var(--bg-panel);
     cursor: pointer;
-    transition: border-color var(--dur-fast) var(--ease-out-expo);
   }
 
   .menu-toggle:hover {
-    border-color: var(--border-strong);
+    background: var(--bg-hover);
   }
 
-  .menu-toggle .icon-close {
-    display: none;
-  }
-
+  .menu-toggle .icon-close,
   .menu-toggle[aria-expanded="true"] .icon-menu {
     display: none;
   }
@@ -177,9 +157,8 @@ const navLinks = [
   }
 
   .mobile-drawer {
-    border-top: 1px solid var(--border-subtle);
-    background: var(--bg-canvas);
     padding-block: 0.75rem 1.25rem;
+    border-top: 1px solid var(--divider);
   }
 
   .mobile-nav {
@@ -192,21 +171,22 @@ const navLinks = [
     display: flex;
     align-items: center;
     min-height: 44px;
-    padding: 0 0.75rem;
-    border-radius: var(--radius-control);
-    font-size: 0.95rem;
     font-weight: 500;
     color: var(--text-secondary);
   }
 
   .mobile-nav-link:hover {
-    background: var(--bg-surface);
     color: var(--text-primary);
   }
 
   .mobile-drawer-cta {
     margin-top: 0.5rem;
-    width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .mobile-drawer {
+      display: none;
+    }
   }
 
   @media (max-width: 767px) {
@@ -216,7 +196,7 @@ const navLinks = [
     }
 
     .menu-toggle {
-      display: inline-flex;
+      display: grid;
     }
   }
 </style>

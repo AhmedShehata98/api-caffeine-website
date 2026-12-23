@@ -1,0 +1,828 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import DownloadCta from "../components/DownloadCta.astro";
+import Icon from "../components/Icon.astro";
+import { getLatestRelease } from "../services/github";
+
+const release = await getLatestRelease().catch((error) => {
+  console.error("Error fetching latest release:", error);
+  return null;
+});
+
+const index = [
+  { id: "request-builder", label: "Request builder" },
+  { id: "response-viewer", label: "Response viewer" },
+  { id: "schema-tests", label: "Schema tests" },
+  { id: "pipelines", label: "Pipelines" },
+  { id: "mcp-lab", label: "MCP Lab", beta: true },
+  { id: "teams", label: "Teams & security" },
+  { id: "environments", label: "Environments" },
+  { id: "import", label: "Import & settings" },
+];
+
+const methods = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
+
+const roles = [
+  { scope: "Organization", names: "owner / admin / member" },
+  { scope: "Team", names: "lead / member" },
+  { scope: "Project", names: "editor / viewer" },
+];
+
+const auditLog = [
+  { change: "updated · name", when: "2m ago" },
+  { change: "updated · url", when: "14m ago" },
+  { change: "updated · headers", when: "1h ago" },
+  { change: "updated · variables", when: "3h ago" },
+];
+---
+
+<BaseLayout
+  title="Features — API Caffeine"
+  description="Request builder, response viewer, schema tests, pipelines, MCP Lab, teams, environments, and import: a closer look at every part of API Caffeine."
+>
+  <section class="page-head" aria-labelledby="features-heading">
+    <div class="shell">
+      <p class="badge">Capabilities 01–08</p>
+      <h1 class="display" id="features-heading">Built for engineers who live in the terminal and the payload.</h1>
+      <p class="lead">
+        A desktop API client with zero-eval pipelines, off-thread JSON parsing, native MCP Lab, and OS-keychain secrets.
+      </p>
+    </div>
+  </section>
+
+  <div class="shell layout">
+    <nav class="index" aria-label="Capabilities">
+      <p class="eyebrow c-muted">Index</p>
+      <ol>
+        {
+          index.map(({ id, label, beta }, i) => (
+            <li>
+              <a href={`#${id}`} data-index-link>
+                <span class="mono">{`0${i + 1}`}</span>
+                <span>{label}</span>
+                {beta && <span class="chip chip-accent">Beta</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div class="groups">
+      <section class="group" aria-labelledby="group-requests">
+        <header class="group-head">
+          <div>
+            <p class="eyebrow">Group A / Requests</p>
+            <h2 class="heading" id="group-requests">Author, inspect, validate.</h2>
+          </div>
+          <span class="mono c-muted">01 — 03</span>
+        </header>
+
+        <div class="bento">
+          <article class="tile span-12" id="request-builder" data-section data-reveal>
+            <div class="builder-head">
+              <div class="copy">
+                <p class="eyebrow">01 / Request builder</p>
+                <h3>Precision request authoring without modal clutter.</h3>
+                <p>
+                  Every HTTP verb, header, auth scheme, and body format sits one keystroke away. Unresolved <code class="c-warning">{"{{variables}}"}</code> highlight in amber before you hit send.
+                </p>
+              </div>
+              <div class="row row-wrap">
+                <span class="chip chip-square mono">Ctrl+Enter Send</span>
+                <span class="chip chip-square mono">Cancel in flight</span>
+              </div>
+            </div>
+
+            <div
+              class="vignette"
+              role="img"
+              aria-label="POST request to /orders/checkout with a JSON body. The workspace_id variable is flagged as unresolved."
+            >
+              <div class="bar row row-wrap methods">
+                {
+                  methods.map((method) => (
+                    <span class:list={["chip chip-square", { "is-selected": method === "POST" }]}>
+                      <b class="method" data-method={method}>{method}</b>
+                    </span>
+                  ))
+                }
+              </div>
+              <div class="pad ruled">
+                <div class="omnibar">
+                  <span class="chip chip-square"><b class="method" data-method="POST">POST</b></span>
+                  <span class="mono address"><span class="c-soft">https://api.example.com/v2/</span><span class="chip chip-square chip-warning mono">{"{{workspace_id}}"}</span>/orders/checkout</span>
+                  <span class="row">
+                    <span class="fake-btn c-error">Cancel</span>
+                    <span class="fake-btn is-primary">Send</span>
+                  </span>
+                </div>
+              </div>
+              <div class="bar tabs">
+                <span>Params <span class="c-muted">2</span></span>
+                <span>Headers <span class="c-muted">5</span></span>
+                <span>Auth <span class="c-success">Bearer</span></span>
+                <span class="is-active">Body <span class="c-accent">JSON</span></span>
+              </div>
+              <div class="bar row row-wrap plain">
+                <span class="chip chip-accent">JSON</span>
+                <span class="chip">form-data</span>
+                <span class="chip">urlencoded</span>
+                <span class="chip">raw</span>
+              </div>
+              <div class="editor">
+                <pre class="mono"><span class="c-muted">1</span>  {"{"}
+<span class="c-muted">2</span>    "currency": <span class="c-success">"USD"</span>,
+<span class="c-muted">3</span>    "workspace": <span class="c-warning">{"{{workspace_id}}"}</span>,
+<span class="c-muted">4</span>    "idempotency_key": <span class="c-success">"req_98a7f"</span>
+<span class="c-muted">5</span>  {"}"}</pre>
+                <div class="popover">
+                  <p class="label">Variables</p>
+                  <div class="row row-between row-wrap is-selected"><span class="mono c-warning">{"{{workspace_id}}"}</span><span class="c-warning">Unresolved</span></div>
+                  <div class="row row-between"><span class="mono c-soft">{"{{api_token}}"}</span><span class="c-success">Env</span></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="tile span-6" id="response-viewer" data-section data-reveal>
+            <div class="copy">
+              <p class="eyebrow">02 / Response viewer</p>
+              <h3>Large JSON, parsed off the UI thread.</h3>
+              <p>
+                Inspect massive payloads smoothly. Switch between Pretty JSON, Raw, and an interactive Mind Map, or jump to any key with <code>Ctrl+F</code>.
+              </p>
+              <div class="row row-wrap">
+                <span class="chip chip-success mono">2xx</span>
+                <span class="chip chip-info mono">3xx</span>
+                <span class="chip chip-warning mono">4xx</span>
+                <span class="chip chip-error mono">5xx</span>
+              </div>
+            </div>
+            <div class="vignette" role="img" aria-label="Pretty JSON response with a search for checkout_session, showing match 1 of 14">
+              <div class="bar row row-between">
+                <span class="row"><span class="chip chip-success mono">200 OK</span><span class="mono c-soft">142 ms</span></span>
+                <span class="chip chip-square mono">Ctrl+F Search</span>
+              </div>
+              <div class="bar tabs plain">
+                <span class="is-active">Pretty JSON</span>
+                <span>Raw</span>
+                <span>Mind Map</span>
+              </div>
+              <div class="pad code mono">
+                <div class="row row-between find"><span class="c-soft truncate">Find: <span class="c-text">checkout_session</span></span><span class="c-soft">1 of 14</span></div>
+                <pre>{"{"}
+  "id": <span class="c-success">"cs_live_a1b2c3d4"</span>,
+  "object": <mark>"checkout_session"</mark>,
+  "amount_total": <span class="c-warning">14900</span>,
+  "status": <span class="c-success">"complete"</span>
+{"}"}</pre>
+              </div>
+            </div>
+          </article>
+
+          <article class="tile span-6" id="schema-tests" data-section data-reveal>
+            <div class="copy">
+              <p class="eyebrow">03 / Schema tests</p>
+              <h3>Contract validation, decoupled from HTTP status.</h3>
+              <p>
+                Write or paste a JSON Schema right beside the live response. A 200 OK can still fail its contract, and a separate pass or fail pill makes that regression unmistakable.
+              </p>
+            </div>
+            <div class="vignette" role="img" aria-label="HTTP 200 response failing its schema: amount_total should be an integer but is a string">
+              <div class="bar row row-between row-wrap">
+                <span class="chip chip-success mono">HTTP 200</span>
+                <span class="chip chip-error mono">Schema: FAIL (1 error)</span>
+              </div>
+              <div class="pad code mono stack">
+                <p class="label">JSON Schema</p>
+                <pre class="c-soft">{"{"}
+  "required": [<span class="c-success">"id"</span>, <span class="c-success">"amount_total"</span>],
+  "properties": {"{"}
+    <span class="c-warning">"amount_total": {"{"} "type": "integer" {"}"}</span>
+  {"}"}
+{"}"}</pre>
+                <div class="result is-error">
+                  <b>$.amount_total</b>
+                  <span class="c-soft">Expected integer, received string ("14900")</span>
+                </div>
+                <div class="result row c-success"><Icon name="check" size={15} />$.id matched string</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="group-automation">
+        <header class="group-head">
+          <div>
+            <p class="eyebrow">Group B / Automation</p>
+            <h2 class="heading" id="group-automation">Deterministic chains &amp; protocols.</h2>
+          </div>
+          <span class="mono c-muted">04 — 05</span>
+        </header>
+
+        <div class="bento">
+          <article class="tile span-7" id="pipelines" data-section data-reveal>
+            <div class="copy">
+              <p class="eyebrow">04 / Pipelines</p>
+              <h3>Deterministic multi-step chains.</h3>
+              <p>
+                Chain requests with visual data-mapping chips and declarative assertions. Runs stop at the first failure, and production environments require explicit confirmation.
+              </p>
+              <p class="mono note">No scripts, no eval</p>
+            </div>
+            <div class="vignette pad stack" role="img" aria-label="Production preflight check above three chained requests with mapped values and passing assertions">
+              <div class="step is-preflight">
+                <span class="row row-wrap"><span class="c-warning flex"><Icon name="shield" size={16} /></span><b>Preflight: Production</b><span class="chip chip-warning">Stops at first failure</span></span>
+                <span class="fake-btn is-primary">Confirm &amp; Run</span>
+              </div>
+              <div class="step">
+                <span class="row"><span class="mono c-soft">01</span><b class="method" data-method="POST">POST</b><span class="mono truncate">/auth/token</span></span>
+                <span class="row row-wrap"><span class="chip mono">$.access_token → token</span><span class="chip chip-success mono">PASS</span></span>
+              </div>
+              <div class="step">
+                <span class="row"><span class="mono c-soft">02</span><b class="method" data-method="POST">POST</b><span class="mono truncate">/orders</span></span>
+                <span class="row row-wrap"><span class="chip mono">$.id → order_id</span><span class="chip chip-success mono">status == 201</span></span>
+              </div>
+              <div class="step">
+                <span class="row"><span class="mono c-soft">03</span><b class="method" data-method="GET">GET</b><span class="mono truncate">{"/orders/{{order_id}}"}</span></span>
+                <span class="chip chip-success mono">$.total &gt; 0</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="tile span-5" id="mcp-lab" data-section data-reveal>
+            <div class="copy">
+              <p class="eyebrow row">05 / MCP Lab <span class="chip chip-accent">Beta</span></p>
+              <h3>Inspect Model Context Protocol servers natively.</h3>
+              <p>
+                Connect over <code>stdio</code> or <code>Streamable HTTP</code>. Browse Tools, Resources, and Prompts with live Protocol, Network, and Console monitors.
+              </p>
+            </div>
+            <div class="vignette" role="img" aria-label="stdio MCP server with 8 tools and 4 resources, showing a tools/call message">
+              <div class="bar row row-wrap">
+                <span class="chip chip-square mono c-text">stdio</span>
+                <span class="chip chip-square mono">Streamable HTTP</span>
+                <span class="chip chip-warning">Local launch approval</span>
+              </div>
+              <div class="bar tabs plain">
+                <span class="is-active">Tools <span class="c-accent">8</span></span>
+                <span>Resources <span class="c-muted">4</span></span>
+                <span>Protocol</span>
+              </div>
+              <div class="pad code mono stack">
+                <div class="row row-between"><span class="c-success">→ tools/call</span><span class="c-muted">12:04:18.402</span></div>
+                <div class="result">{'{ "name": "query_postgres", "limit": 25 }'}</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="group-workspace">
+        <header class="group-head">
+          <div>
+            <p class="eyebrow">Group C / Workspace</p>
+            <h2 class="heading" id="group-workspace">Security, secrets &amp; migration.</h2>
+          </div>
+          <span class="mono c-muted">06 — 08</span>
+        </header>
+
+        <div class="bento">
+          <article class="tile span-7 rows-2" id="teams" data-section data-reveal>
+            <div class="copy">
+              <p class="eyebrow">06 / Teams &amp; security</p>
+              <h3>Granular roles and 90-day audit trails.</h3>
+              <p>
+                Enforce Row-Level Security (RLS) across workspaces, invite teammates with a link, and see live presence without sacrificing speed.
+              </p>
+            </div>
+            <div class="vignette fill" role="img" aria-label="Team panel with three people active, roles for organizations, teams and projects, an invite link, and an audit log">
+              <div class="bar row row-between row-wrap">
+                <span class="row"><span class="avatars"><span>AK</span><span>JL</span><span>MR</span></span><span class="c-soft">3 active now</span></span>
+                <span class="row row-wrap"><span class="chip chip-square mono c-success">RLS: Enforced</span><span class="chip chip-square mono">Audit: 90 days</span></span>
+              </div>
+              <div class="role label"><span>Scope</span><span>Roles</span></div>
+              {
+                roles.map(({ scope, names }) => (
+                  <div class="role">
+                    <b>{scope}</b>
+                    <span class="mono c-soft">{names}</span>
+                  </div>
+                ))
+              }
+              <div class="bar row row-between plain">
+                <span class="mono c-soft truncate">api-caffeine://invite/t_89f2a1</span>
+                <span class="fake-btn">Copy invite link</span>
+              </div>
+              <div class="audit mono">
+                <p class="label">Audit log</p>
+                {
+                  auditLog.map(({ change, when }) => (
+                    <div class="row row-between">
+                      <span class="c-soft">{change}</span>
+                      <span class="c-muted">{when}</span>
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+          </article>
+
+          <article class="tile span-5" id="environments" data-section data-reveal>
+            <div class="copy">
+              <p class="eyebrow">07 / Environments</p>
+              <h3>Secrets stay on your device.</h3>
+              <p>Mark any variable as a secret to mask it in the UI and store it directly in your OS keychain.</p>
+            </div>
+            <div class="vignette" role="img" aria-label="Environment with a plain BASE_URL and a STRIPE_KEY stored in the keychain">
+              <div class="bar row plain"><span class="c-success flex"><Icon name="lock" size={16} /></span><b>Secrets stay on this device</b></div>
+              <div class="pair mono"><span>BASE_URL</span><span class="c-success truncate">https://api.example.com</span></div>
+              <div class="pair mono"><span>STRIPE_KEY</span><span class="c-success">Keychain</span></div>
+            </div>
+          </article>
+
+          <article class="tile span-5" id="import" data-section data-reveal>
+            <div class="copy">
+              <p class="eyebrow">08 / Import &amp; settings</p>
+              <h3>Migrate in seconds, configure everything.</h3>
+              <p>
+                Paste any cURL command or drop a Postman v2.1 collection, and get a clear summary of imported and skipped items.
+              </p>
+            </div>
+            <div class="vignette" role="img" aria-label="Import summary: a cURL command, and a Postman file with 42 items imported and 3 skipped">
+              <div class="pair mono"><span class="c-soft truncate">curl -X POST https://api.example.com/v2/ping</span></div>
+              <div class="pair mono"><span class="c-soft">Postman v2.1</span><span class="c-success">42 imported · 3 skipped</span></div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="cta-wrap"><DownloadCta release={release} /></div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: clamp(3rem, 6vw, 4rem);
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .page-head .display {
+    max-width: 60rem;
+    margin-block: 1.5rem;
+  }
+
+  .page-head .lead {
+    max-width: 42rem;
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: var(--grid-gap);
+  }
+
+  .index {
+    position: sticky;
+    top: 88px;
+    align-self: start;
+    margin-top: 3rem;
+    padding-right: 1.5rem;
+    border-right: 1px solid var(--divider);
+  }
+
+  .index .eyebrow {
+    margin-bottom: 0.75rem;
+    padding-inline: 0.625rem;
+  }
+
+  .index li + li {
+    margin-top: 0.25rem;
+  }
+
+  .index a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 40px;
+    padding-inline: 0.625rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--text-secondary);
+    transition:
+      color var(--dur-fast) var(--ease-out-expo),
+      background-color var(--dur-fast) var(--ease-out-expo);
+  }
+
+  .index a .mono {
+    font-size: 0.75rem;
+  }
+
+  .index a .chip {
+    margin-left: auto;
+  }
+
+  .index a:hover {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+  }
+
+  .index a[aria-current] {
+    border-color: var(--accent-border);
+    background: var(--accent-tint);
+    color: var(--accent);
+  }
+
+  .group {
+    padding-block: 3rem;
+  }
+
+  .group + .group,
+  .cta-wrap {
+    border-top: 1px solid var(--divider);
+  }
+
+  .group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .group-head .heading {
+    margin-top: 0.25rem;
+  }
+
+  .group-head > .mono {
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .span-5 {
+    grid-column: span 5;
+  }
+
+  .span-6 {
+    grid-column: span 6;
+  }
+
+  .span-7 {
+    grid-column: span 7;
+  }
+
+  .span-12 {
+    grid-column: 1 / -1;
+  }
+
+  .rows-2 {
+    grid-row: span 2;
+  }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    max-width: 42rem;
+  }
+
+  .copy p.eyebrow {
+    color: var(--accent);
+  }
+
+  .copy h3 {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .copy code {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+
+  .copy code:not([class]) {
+    color: var(--text-primary);
+  }
+
+  .copy .note {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .builder-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .builder-head .copy {
+    flex: 1 1 24rem;
+  }
+
+  .bar {
+    padding: 0.625rem 0.875rem;
+    border-bottom: 1px solid var(--divider);
+    background: var(--bg-page);
+  }
+
+  .bar.plain {
+    background: var(--bg-surface);
+  }
+
+  .bar b,
+  .step b {
+    font-weight: 600;
+  }
+
+  .bar.tabs {
+    display: flex;
+    gap: 1.25rem;
+    padding-bottom: 0;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--text-secondary);
+  }
+
+  .tabs > span {
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid transparent;
+  }
+
+  .tabs .is-active {
+    border-color: var(--accent);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .pad {
+    padding: 0.875rem;
+  }
+
+  .ruled {
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .flex {
+    display: flex;
+  }
+
+  .fill {
+    flex: 1;
+  }
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .methods .is-selected {
+    border-color: var(--accent);
+    background: var(--accent-tint);
+  }
+
+  .omnibar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background: var(--bg-nested);
+  }
+
+  .omnibar .chip:not(.chip-warning) {
+    background: var(--bg-panel);
+  }
+
+  .address {
+    flex: 1 1 18rem;
+    min-width: 0;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+
+  .fake-btn {
+    flex-shrink: 0;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background: var(--bg-panel);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .fake-btn.is-primary {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .editor {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    align-items: start;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--bg-page);
+  }
+
+  pre {
+    overflow: hidden;
+    font-family: var(--font-mono);
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .editor pre {
+    font-size: 0.8125rem;
+  }
+
+  .popover {
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background: var(--bg-panel);
+  }
+
+  .popover > * {
+    padding: 0.3rem 0.5rem;
+  }
+
+  .popover .is-selected {
+    border-radius: var(--radius-tag);
+    background: var(--bg-nested);
+  }
+
+  .code {
+    background: var(--bg-page);
+  }
+
+  .find,
+  .result {
+    padding: 0.375rem 0.625rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background: var(--bg-nested);
+  }
+
+  .find {
+    margin-bottom: 0.625rem;
+  }
+
+  mark {
+    border-radius: var(--radius-tag);
+    background: var(--accent-tint);
+    color: var(--accent);
+  }
+
+  .result.is-error {
+    display: flex;
+    flex-direction: column;
+    border-color: color-mix(in srgb, var(--error) 32%, transparent);
+    background: color-mix(in srgb, var(--error) 10%, transparent);
+    color: var(--error);
+  }
+
+  .step {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.625rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background: var(--bg-nested);
+  }
+
+  .step .chip:not(.chip-success, .chip-warning) {
+    background: var(--bg-page);
+  }
+
+  .step.is-preflight {
+    background: var(--bg-page);
+  }
+
+  .role {
+    display: grid;
+    grid-template-columns: 4fr 8fr;
+    padding: 0.625rem 0.875rem;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .role:nth-child(odd) {
+    background: var(--bg-page);
+  }
+
+  .role b {
+    font-weight: 500;
+  }
+
+  .audit {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 0.75rem 0.875rem;
+  }
+
+  .pair {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.875rem;
+    background: var(--bg-page);
+  }
+
+  .pair + .pair {
+    border-top: 1px solid var(--divider);
+  }
+
+  @media (max-width: 1023px) {
+    .layout {
+      display: block;
+    }
+
+    .index {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .bento > .tile {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      padding: 1.125rem;
+    }
+
+    .group-head > .mono {
+      display: none;
+    }
+
+    .bar.tabs {
+      flex-wrap: wrap;
+      gap: 0 0.75rem;
+    }
+
+    .editor {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  const links = document.querySelectorAll<HTMLAnchorElement>("[data-index-link]");
+
+  const setCurrent = (id: string) => {
+    links.forEach((link) => {
+      if (link.hash === `#${id}`) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+  };
+
+  // Tiles sit side by side, so several can be in view at once: the linked one wins, then page order.
+  const sections = [...document.querySelectorAll<HTMLElement>("[data-section]")];
+  const inView = new Set<Element>();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (isIntersecting) inView.add(target);
+        else inView.delete(target);
+      });
+      const current =
+        sections.find((section) => inView.has(section) && location.hash === `#${section.id}`) ??
+        sections.find((section) => inView.has(section));
+      if (current) setCurrent(current.id);
+    },
+    { rootMargin: "-25% 0px -65% 0px" },
+  );
+
+  setCurrent(sections[0].id);
+  sections.forEach((section) => observer.observe(section));
+  links.forEach((link) => link.addEventListener("click", () => setCurrent(link.hash.slice(1))));
+</script>

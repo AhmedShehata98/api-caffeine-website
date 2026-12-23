@@ -1,52 +1,48 @@
 :root {
   color-scheme: dark;
 
-  /* Core surfaces — cool obsidian-plum family matching API Caffeine desktop UI */
-  --bg-canvas: #120f1c;
-  --bg-surface: #1a1627;
-  --bg-elevated: #241f33;
-  --bg-code: #100d19;
+  /* Surfaces, from page to most nested */
+  --bg-page: #0f1316;
+  --bg-surface: #161b20;
+  --bg-panel: #1e252c;
+  --bg-nested: #2b343d;
+  --bg-hover: #333e49;
 
-  /* Hairline borders */
-  --border-subtle: rgb(245 242 250 / 0.08);
-  --border-medium: rgb(245 242 250 / 0.14);
-  --border-strong: rgb(245 242 250 / 0.22);
+  --border: #36414d;
+  --divider: #242c35;
 
-  /* Text hierarchy */
-  --text-primary: #f5f2fa;
-  --text-secondary: #b4acc2;
-  --text-muted: #8b829c;
+  /* Muted is the dimmest tone that keeps 4.5:1 on --bg-panel */
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #8494a9;
 
-  /* Single primary brand accent */
   --accent: #ff6a00;
-  --accent-hover: #ff8229;
-  --accent-soft: rgb(255 106 0 / 0.14);
-  --accent-border: rgb(255 106 0 / 0.36);
-  --on-accent: #160c04;
+  --accent-hover: #ff8126;
+  --accent-tint: rgb(255 106 0 / 0.12);
+  --accent-border: rgb(255 106 0 / 0.32);
+  --on-accent: #0f1316;
 
-  /* Semantic status colors (strictly reserved for code/HTTP status) */
-  --status-ok: #34c759;
-  --status-ok-bg: rgb(52 199 89 / 0.12);
+  /* HTTP status and method colors */
+  --success: #10b981;
+  --error: #f87171;
+  --warning: #f59e0b;
+  --info: #38bdf8;
+  --patch: #c084fc;
 
-  /* Typography */
-  --font-display: "Google Sans Flex", "Inter", system-ui, -apple-system, sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Shape lock */
-  --radius-frame: 16px;
-  --radius-card: 12px;
+  --radius-card: 16px;
+  --radius-tile: 12px;
   --radius-control: 8px;
+  --radius-tag: 4px;
   --radius-pill: 999px;
 
-  /* Spacing & layout */
-  --container-max: 1180px;
-  --gutter: clamp(1rem, 3vw, 1.75rem);
-  --section-space: clamp(4.5rem, 8vw, 7.5rem);
+  --container-max: 1184px;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --grid-gap: 12px;
 
-  /* Motion */
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 150ms;
-  --dur-base: 260ms;
   --dur-slow: 520ms;
 }

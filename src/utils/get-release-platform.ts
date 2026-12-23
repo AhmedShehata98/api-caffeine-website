@@ -1,8 +1,3 @@
-export function getReleaseName(name: string): string {
-  const extension = name.match(/\.(zip|tar\.gz|dmg|exe)$/i)?.[0] ?? "";
-  return `API-Caffeine-${getReleasePlatform(name)}${extension}`;
-}
-
 export function getReleasePlatform(name: string) {
   const linuxRegex = /linux|ubuntu/i;
   const windowsRegex = /windows/i;

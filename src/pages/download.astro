@@ -1,0 +1,427 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import { releasesUrl } from "../data/site";
+import { releaseHighlights } from "../data/release-highlights";
+import { getLatestRelease, getReleases, type GitHubRelease } from "../services/github";
+import { getFileSize } from "../utils/get-file-size";
+import { getPlatformDownloads } from "../utils/get-platform-downloads";
+
+const release = await getLatestRelease().catch((error) => {
+  console.error("Error fetching latest release:", error);
+  return null;
+});
+const releases = await getReleases().catch((error): GitHubRelease[] => {
+  console.error("Error fetching releases:", error);
+  return [];
+});
+
+const downloads = getPlatformDownloads(release?.assets ?? []);
+const highlightChips = { New: "chip-accent", Improved: "chip-info", Fixed: "chip-success" };
+
+const faqs = [
+  {
+    question: "Is sign-in required?",
+    answer: "Yes. Sign in with GitHub. Email and password sign-in is coming soon.",
+  },
+  {
+    question: "Where are secrets stored?",
+    answer: "Environment secrets stay on your device in your OS keychain, never synced to the cloud.",
+  },
+  { question: "Which platforms?", answer: "Windows, macOS and Linux." },
+];
+---
+
+<BaseLayout
+  title="Download & Changelog — API Caffeine"
+  description="Download API Caffeine for Windows, macOS, and Linux, read the release history, and see what is coming next."
+>
+  <section class="page-head" aria-labelledby="download-heading">
+    <div class="shell">
+      <p class="eyebrow">Download</p>
+      <h1 class="display" id="download-heading">Get API Caffeine {release?.tag_name}</h1>
+      <p class="lead">
+        {
+          release && (
+            <>
+              Released <time class="mono c-text" datetime={release.published_at}>{release.published_at.slice(0, 10)}</time>.{" "}
+            </>
+          )
+        }Desktop app for Windows, macOS and Linux.
+      </p>
+
+      <ul class="platforms">
+        {
+          downloads.map(({ platform, label, asset }) => (
+            <li
+              class:list={["platform", { "is-featured": platform === "Windows" }]}
+              data-platform-option={platform}
+            >
+              <span class="platform-icon"><Icon name={platform} size={22} /></span>
+              <h2>{label}</h2>
+              <p>Desktop app for {label}. Fast, focused API client with pipelines and MCP Lab.</p>
+              <a class="btn btn-pill" href={asset?.url ?? releasesUrl} aria-label={asset ? `Download ${asset.extension} for ${label}` : `View ${label} releases on GitHub`}>
+                <Icon name="download" />
+                <span>{asset ? `Download ${asset.extension}` : "View on GitHub"}</span>
+              </a>
+              <p class="platform-note">
+                {asset && <span class="mono">{getFileSize(asset.size)} · </span>}GitHub sign-in required
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="changelog" aria-labelledby="changelog-heading">
+    <div class="shell">
+      <p class="eyebrow">Changelog</p>
+      <h2 class="heading" id="changelog-heading">Release history</h2>
+
+      <ol class="releases">
+        {
+          releases.map((item) => (
+            <li class="release">
+              <div class="release-meta mono">
+                <h3>
+                  v{item.tag_name.replace(/^v/, "")}
+                  {item.tag_name === release?.tag_name && <span class="chip chip-accent">Latest</span>}
+                </h3>
+                <time datetime={item.published_at}>{item.published_at.slice(0, 10)}</time>
+                <a href={item.html_url} aria-label={`Release notes for ${item.tag_name}`}>
+                  Release notes ↗
+                </a>
+              </div>
+              <ul class="highlights">
+                {releaseHighlights[item.tag_name]?.map(({ type, text }) => (
+                  <li>
+                    <span class={`chip ${highlightChips[type]}`}>{type}</span>
+                    <span set:html={text} />
+                  </li>
+                )) ?? <li>{item.name || item.tag_name}</li>}
+              </ul>
+            </li>
+          ))
+        }
+        <li class="release">
+          <h3 class="mono">Earlier</h3>
+          <p class="highlights">
+            <a class="all-releases" href={releasesUrl}>See all releases on GitHub ↗</a>
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="roadmap" aria-labelledby="roadmap-heading">
+    <div class="shell">
+      <p class="eyebrow">Roadmap</p>
+      <h2 class="heading" id="roadmap-heading">What’s next</h2>
+
+      <div class="bento">
+        <article class="tile plan-main">
+          <div>
+            <div class="row row-between plan-top"><span class="mono">v3.0</span><span class="chip chip-accent">Coming</span></div>
+            <h3>v3.0 — rewritten in Tauri + Rust</h3>
+          </div>
+          <p class="plan-status mono">In progress</p>
+        </article>
+        <article class="tile plan-next">
+          <div>
+            <div class="row row-between plan-top"><span class="mono">Next</span><span class="chip">Planned</span></div>
+            <h3>MCP Lab: remote OAuth, interactions, integration</h3>
+            <p>
+              Expanding the Model Context Protocol testbench with remote OAuth flows, interactive tool-call inspection, and workspace integration.
+            </p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="faq-heading">
+    <div class="shell">
+      <p class="eyebrow">FAQ</p>
+      <h2 class="heading" id="faq-heading">Common questions</h2>
+
+      <div class="faqs">
+        {
+          faqs.map(({ question, answer }) => (
+            <div>
+              <h3>{question}</h3>
+              <p>{answer}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: 3.5rem 2.5rem;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .page-head .display {
+    margin-block: 1rem;
+  }
+
+  .page-head .lead {
+    font-size: 1rem;
+  }
+
+  .page-head time {
+    font-size: 0.9375rem;
+  }
+
+  .section {
+    padding-block: 3rem;
+  }
+
+  .heading {
+    margin-block: 0.5rem 1.5rem;
+  }
+
+  .platforms {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--divider);
+  }
+
+  .platform {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--bg-panel);
+  }
+
+  .platform-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--bg-nested);
+  }
+
+  .platform h2 {
+    margin-block: 1.25rem 0.5rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .platform p {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .platform .btn {
+    margin-top: auto;
+    background: var(--bg-nested);
+  }
+
+  .platform .btn:hover {
+    background: var(--bg-hover);
+  }
+
+  .platform h2 + p {
+    margin-bottom: 2rem;
+  }
+
+  .platform .platform-note {
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .platform.is-featured {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .platform.is-featured p {
+    color: inherit;
+  }
+
+  .platform.is-featured .platform-icon,
+  .platform.is-featured .btn {
+    border-color: transparent;
+    background: var(--text-primary);
+    color: var(--on-accent);
+  }
+
+  .platform.is-featured .btn:hover {
+    background: #fff;
+  }
+
+  .platform.is-featured .btn:focus-visible {
+    outline-color: var(--on-accent);
+  }
+
+  .releases {
+    border-block: 1px solid var(--divider);
+  }
+
+  .release {
+    display: grid;
+    grid-template-columns: 3fr 9fr;
+    gap: var(--grid-gap);
+    padding-block: 2rem;
+  }
+
+  .release + .release {
+    border-top: 1px solid var(--divider);
+  }
+
+  .release-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  .release h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .release a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    color: var(--text-secondary);
+  }
+
+  .release a:hover {
+    color: var(--accent);
+  }
+
+  .release .chip {
+    font-family: var(--font-sans);
+  }
+
+  .highlights {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .highlights li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .highlights :global(code) {
+    padding: 0.125rem 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-tag);
+    background: var(--bg-nested);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+
+  .plan-main {
+    grid-column: span 8;
+  }
+
+  .plan-next {
+    grid-column: span 4;
+  }
+
+  .plan-top {
+    margin-bottom: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+
+  .tile h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .tile h3 + p {
+    margin-top: 0.5rem;
+  }
+
+  .plan-status {
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.8125rem;
+  }
+
+  .faqs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid var(--border);
+    border-radius: var(--radius-tile);
+    background: var(--bg-panel);
+  }
+
+  .faqs > div {
+    padding: 1.5rem;
+  }
+
+  .faqs > div + div {
+    border-left: 1px solid var(--border);
+  }
+
+  .faqs h3 {
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .faqs p {
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 860px) {
+    .platforms,
+    .faqs {
+      grid-template-columns: 1fr;
+    }
+
+    .plan-main,
+    .plan-next {
+      grid-column: 1 / -1;
+    }
+
+    .faqs > div + div {
+      border-top: 1px solid var(--border);
+      border-left: 0;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .release {
+      grid-template-columns: 1fr;
+    }
+
+    .release a {
+      min-height: 44px;
+    }
+
+    .highlights li {
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+  }
+</style>

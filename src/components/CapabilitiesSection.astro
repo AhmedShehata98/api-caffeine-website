@@ -1,0 +1,420 @@
+---
+import Icon from "./Icon.astro";
+
+const headers = [
+  { name: "Content-Type", value: "application/json" },
+  { name: "Accept", value: "application/json" },
+  { name: "User-Agent", value: "API-Caffeine/2.0" },
+  { name: "Accept-Encoding", value: "gzip, br" },
+  { name: "Cache-Control", value: "no-cache" },
+];
+
+const steps = [
+  { method: "POST", path: "/auth/login", passed: true },
+  { method: "GET", path: "/users/me", passed: true },
+  { method: "PATCH", path: "/users/me/prefs", passed: true },
+  { method: "POST", path: "/orders/checkout", passed: false },
+];
+---
+
+<section class="section" id="features" aria-labelledby="capabilities-heading">
+  <div class="shell">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Capabilities</p>
+        <h2 class="title" id="capabilities-heading">Engineered for<br />high-focus API work.</h2>
+      </div>
+      <p class="lead">Every surface is built for speed, keyboard navigation, and zero visual clutter.</p>
+    </div>
+
+    <div class="bento">
+      <article class="tile request" data-reveal>
+        <div class="row row-between tile-top">
+          <div>
+            <p class="eyebrow">01</p>
+            <h3><a href="/features/#request-builder">Request builder</a></h3>
+            <p>Params, headers, auth, and body with live variable autocomplete.</p>
+          </div>
+          <kbd class="chip chip-square mono">Ctrl+Enter</kbd>
+        </div>
+        <div
+          class="vignette pad stack fill"
+          role="img"
+          aria-label="Request headers, with one unresolved variable and one resolved variable"
+        >
+          <div class="row row-between tabs">
+            <span class="row tab-list"><b>Params</b><b class="is-active">Headers</b><b>Auth</b><b>Body</b></span>
+            <span class="mono c-muted tabs-note">JSON · UTF-8</span>
+          </div>
+          <div class="field is-set">
+            <span class="mono c-soft truncate">Authorization</span>
+            <span class="mono row row-wrap">Bearer <span class="chip chip-square chip-warning mono">{"{{api_token}}"}</span></span>
+            <b class="c-warning">Unresolved</b>
+          </div>
+          <div class="field is-set">
+            <span class="mono c-soft truncate">X-Workspace-ID</span>
+            <span class="mono row"><span class="chip chip-square chip-accent mono">{"{{workspace_id}}"}</span></span>
+            <b class="c-success">Resolved</b>
+          </div>
+          {
+            headers.map(({ name, value }) => (
+              <div class="field">
+                <span class="mono c-muted truncate">{name}</span>
+                <span class="mono c-soft truncate">{value}</span>
+              </div>
+            ))
+          }
+        </div>
+      </article>
+
+      <article class="tile third" data-reveal>
+        <div>
+          <p class="eyebrow">02</p>
+          <h3><a href="/features/#response-viewer">Response viewer</a></h3>
+          <p>Pretty JSON, Raw, and Mind Map views. Large JSON is parsed off the UI thread.</p>
+        </div>
+        <div class="vignette pad" role="img" aria-label="Pretty JSON view of a response with 4,200 nodes">
+          <div class="row c-muted views"><span class="chip chip-square c-text">Pretty JSON</span><b>Raw</b><b>Mind Map</b></div>
+          <div class="field mono c-soft truncate">{"{ "}<span class="c-info">"items"</span>: [ <span class="c-muted">/* 4,200 nodes */</span>{" ] }"}</div>
+        </div>
+      </article>
+
+      <article class="tile third" data-reveal>
+        <div>
+          <p class="eyebrow">03</p>
+          <h3><a href="/features/#schema-tests">Schema tests</a></h3>
+          <p>JSON Schema checked on every response, separate from HTTP status.</p>
+        </div>
+        <div class="stack" role="img" aria-label="Two 200 OK responses: one passes its schema, one fails">
+          <div class="vignette item">
+            <span class="mono truncate">GET /v1/users</span>
+            <span class="row"><span class="chip chip-success mono">200</span><span class="chip chip-success">Schema passed</span></span>
+          </div>
+          <div class="vignette item">
+            <span class="mono truncate">GET /v1/billing</span>
+            <span class="row"><span class="chip chip-success mono">200</span><span class="chip chip-error">Schema failed</span></span>
+          </div>
+        </div>
+      </article>
+
+      <article class="tile pipelines" data-reveal>
+        <div>
+          <p class="eyebrow">04</p>
+          <h3><a href="/features/#pipelines">Pipelines</a></h3>
+          <p>Ordered steps with data mapping and a preflight check. Runs stop at the first failure.</p>
+        </div>
+        <div class="stack" role="img" aria-label="Pipeline with three passed steps and a failed fourth step">
+          {
+            steps.map(({ method, path, passed }) => (
+              <div class="vignette item">
+                <span class="row">
+                  <b class="method" data-method={method}>{method}</b>
+                  <span class="mono truncate">{path}</span>
+                </span>
+                <span class:list={["dot", { "is-failed": !passed }]} />
+              </div>
+            ))
+          }
+        </div>
+      </article>
+
+      <article class="tile wide" data-reveal>
+        <div>
+          <p class="eyebrow row">05 <span class="chip chip-accent">Beta</span></p>
+          <h3><a href="/features/#mcp-lab">MCP Lab</a></h3>
+          <p>stdio and Streamable HTTP. Inspect tools, resources, prompts, protocol, network, and console.</p>
+        </div>
+        <div class="vignette item row-wrap" role="img" aria-label="MCP server with 12 tools, 4 resources and 3 prompts">
+          <span class="row"><span class="chip chip-square c-text mono">stdio</span><span class="chip chip-square c-text mono">Streamable HTTP</span></span>
+          <span class="row c-soft counts"><b>Tools (12)</b><b>Resources (4)</b><b>Prompts (3)</b></span>
+        </div>
+      </article>
+
+      <article class="tile wide" data-reveal>
+        <div>
+          <p class="eyebrow">06</p>
+          <h3><a href="/features/#teams">Teams</a></h3>
+          <p>Owner, admin, and member roles with live presence and an audit log.</p>
+        </div>
+        <div class="vignette item" role="img" aria-label="Three teammates online, with a recent environment update">
+          <span class="avatars"><span>AL</span><span>MK</span><span>JR</span></span>
+          <span class="mono c-soft truncate">AL updated prod-env · 2m ago</span>
+        </div>
+      </article>
+
+      <article class="tile environments" data-reveal>
+        <div>
+          <p class="eyebrow">07</p>
+          <h3><a href="/features/#environments">Environments</a></h3>
+          <p>Secret values stay on device in your OS keychain, never synced to the cloud.</p>
+        </div>
+        <div class="vignette item" role="img" aria-label="A masked secret variable">
+          <span class="row"><span class="c-success lock"><Icon name="lock" size={16} /></span><span class="mono truncate">STRIPE_SECRET_KEY</span></span>
+          <span class="mono c-soft">••••••••••••</span>
+        </div>
+      </article>
+
+      <article class="tile third" data-reveal>
+        <div>
+          <p class="eyebrow">08</p>
+          <h3><a href="/features/#import">Import</a></h3>
+          <p>Paste cURL commands or drop a Postman v2.1 collection file.</p>
+        </div>
+        <div class="vignette item is-dashed" role="img" aria-label="A cURL command and a Postman v2.1 file ready to import">
+          <span class="mono c-soft truncate">curl -X POST https://api.example.com</span>
+          <span class="chip chip-square c-text">Postman v2.1</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-head {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    align-items: end;
+    gap: 1rem var(--grid-gap);
+    margin-bottom: 2.5rem;
+  }
+
+  .title {
+    margin-top: 0.5rem;
+    font-size: clamp(1.875rem, 5vw, 3rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .request {
+    grid-column: span 8;
+    grid-row: span 2;
+  }
+
+  .third {
+    grid-column: span 4;
+  }
+
+  .pipelines {
+    grid-column: span 5;
+    grid-row: span 2;
+  }
+
+  .wide {
+    grid-column: span 7;
+  }
+
+  .environments {
+    grid-column: span 8;
+  }
+
+  .tile {
+    position: relative;
+    transition:
+      border-color var(--dur-fast) var(--ease-out-expo),
+      opacity var(--dur-slow) var(--ease-out-expo),
+      transform var(--dur-slow) var(--ease-out-expo);
+  }
+
+  .tile:hover {
+    border-color: var(--text-muted);
+  }
+
+  .tile h3 {
+    margin-block: 0.25rem 0.375rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  /* The heading link covers the whole tile */
+  .tile h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-tile);
+  }
+
+  .tile h3 a:focus-visible {
+    outline: none;
+  }
+
+  .tile h3 a:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .tile p.eyebrow {
+    color: var(--accent);
+  }
+
+  .tile-top {
+    align-items: flex-start;
+  }
+
+  .vignette {
+    border-radius: var(--radius-control);
+  }
+
+  .pad {
+    padding: 0.875rem;
+  }
+
+  .fill {
+    flex: 1;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    min-height: 40px;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .is-dashed {
+    border-style: dashed;
+  }
+
+  .tabs {
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .tab-list {
+    gap: 1.25rem;
+    color: var(--text-muted);
+  }
+
+  .tab-list b {
+    padding-bottom: 0.625rem;
+    border-bottom: 2px solid transparent;
+    font-weight: 600;
+  }
+
+  .tab-list .is-active {
+    border-color: var(--accent);
+    color: var(--text-primary);
+  }
+
+  .field {
+    display: grid;
+    grid-template-columns: 4fr 6fr 2fr;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--divider);
+    border-radius: var(--radius-control);
+    background: var(--bg-page);
+  }
+
+  .field.is-set {
+    border-color: var(--border);
+    background: var(--bg-nested);
+  }
+
+  .field b {
+    text-align: right;
+    font-weight: 600;
+  }
+
+  .field.truncate {
+    display: block;
+  }
+
+  .views {
+    gap: 0.75rem;
+    margin-bottom: 0.625rem;
+  }
+
+  .counts {
+    gap: 1rem;
+  }
+
+  .views b,
+  .counts b {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .lock {
+    display: flex;
+  }
+
+  .dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+  }
+
+  .dot.is-failed {
+    background: var(--error);
+  }
+
+  @media (max-width: 1119px) {
+    .request,
+    .wide,
+    .pipelines,
+    .environments {
+      grid-column: 1 / -1;
+      grid-row: auto;
+    }
+
+    .third {
+      grid-column: span 6;
+    }
+
+    .third:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .section-head {
+      grid-template-columns: 1fr;
+    }
+
+    .third {
+      grid-column: 1 / -1;
+    }
+
+    .tile {
+      padding: 1.125rem;
+    }
+
+    .item,
+    .counts {
+      flex-wrap: wrap;
+    }
+
+    .tab-list {
+      gap: 1rem;
+    }
+
+    .tabs-note {
+      display: none;
+    }
+
+    .field {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .field.is-set {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .field.is-set > .row {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+</style>

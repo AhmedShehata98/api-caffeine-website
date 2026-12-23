@@ -1,0 +1,57 @@
+---
+import Icon from "./Icon.astro";
+import type { GitHubRelease } from "../services/github";
+import { releasesUrl } from "../data/site";
+import { getPlatformDownloads } from "../utils/get-platform-downloads";
+
+interface Props {
+  release: GitHubRelease | null;
+}
+
+const { release } = Astro.props;
+const downloads = getPlatformDownloads(release?.assets ?? []);
+---
+
+<section class="section" id="download" aria-labelledby="cta-heading">
+  <div class="shell cta">
+    <div>
+      <h2 class="heading" id="cta-heading">Ready to ship faster?</h2>
+      <p class="lead">Download API Caffeine {release?.tag_name} for your desktop.</p>
+    </div>
+    <div class="cta-actions">
+      {
+        downloads.map(({ platform, label, asset }) => (
+          <a
+            class:list={["btn", { "is-featured": platform === "Windows" }]}
+            href={asset?.url ?? releasesUrl}
+            data-platform-option={platform}
+            aria-label={`Download for ${label}`}
+          >
+            <Icon name={platform} />
+            <span>{label}</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .lead {
+    margin-top: 0.5rem;
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

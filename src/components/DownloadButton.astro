@@ -1,0 +1,121 @@
+---
+import Icon from "./Icon.astro";
+import { releasesUrl } from "../data/site";
+import type { PlatformDownload } from "../utils/get-platform-downloads";
+import { getFileSize } from "../utils/get-file-size";
+
+interface Props extends PlatformDownload {
+  "aria-label": string;
+  featured?: boolean;
+  pill?: boolean;
+}
+
+const { platform, label, assets, featured, pill, "aria-label": ariaLabel } = Astro.props;
+const buttonClass = ["btn", { "is-featured": featured, "btn-pill": pill }];
+const menuId = `variants-${platform}`;
+---
+
+<div class="download" style={`anchor-name: --${menuId}`}>
+  <a class:list={buttonClass} href={assets[0]?.url ?? releasesUrl} aria-label={ariaLabel}><slot /></a>
+  {
+    assets.length > 1 && (
+      <>
+        <button
+          class:list={[buttonClass, "toggle"]}
+          type="button"
+          popovertarget={menuId}
+          aria-label={`Other ${label} formats`}
+        >
+          <Icon name="chevron" />
+        </button>
+        <ul class="menu" id={menuId} popover style={`position-anchor: --${menuId}`}>
+          {assets.map(({ url, extension, description, size }) => (
+            <li>
+              <a href={url}>
+                <span>{description}</span>
+                <span class="mono">{extension}</span>
+                <span class="mono size">{getFileSize(size)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+</div>
+
+<style>
+  .download {
+    display: inline-flex;
+    gap: 1px;
+  }
+
+  .download > a:not(:only-child) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .toggle {
+    padding-inline: 0.75rem;
+    border-left: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    cursor: pointer;
+  }
+
+  .menu {
+    width: min(20rem, calc(100vw - 2rem));
+    padding: 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-tile);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.4);
+    /* Stays centered in the viewport where anchor positioning is unsupported */
+    margin: auto;
+  }
+
+  @supports (position-area: bottom) {
+    .menu {
+      inset: auto;
+      margin: 0.5rem 0;
+      position-area: bottom span-right;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
+    }
+
+    /* Too narrow to align with either edge of the button */
+    @media (max-width: 480px) {
+      .menu {
+        justify-self: center;
+        position-area: bottom span-all;
+      }
+    }
+  }
+
+  .menu a {
+    display: grid;
+    grid-template-columns: 1fr auto 4.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-control);
+    font-size: 0.8125rem;
+  }
+
+  .menu a:hover {
+    background: var(--bg-hover);
+  }
+
+  .menu a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .size {
+    text-align: right;
+    color: var(--text-secondary);
+  }
+</style>

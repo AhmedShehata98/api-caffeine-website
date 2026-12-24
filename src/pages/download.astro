@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import DownloadButton from "../components/DownloadButton.astro";
 import Icon from "../components/Icon.astro";
 import { releasesUrl } from "../data/site";
 import { releaseHighlights } from "../data/release-highlights";
@@ -52,7 +53,7 @@ const faqs = [
 
       <ul class="platforms">
         {
-          downloads.map(({ platform, label, asset }) => (
+          downloads.map(({ platform, label, assets }) => (
             <li
               class:list={["platform", { "is-featured": platform === "Windows" }]}
               data-platform-option={platform}
@@ -60,12 +61,18 @@ const faqs = [
               <span class="platform-icon"><Icon name={platform} size={22} /></span>
               <h2>{label}</h2>
               <p>Desktop app for {label}. Fast, focused API client with pipelines and MCP Lab.</p>
-              <a class="btn btn-pill" href={asset?.url ?? releasesUrl} aria-label={asset ? `Download ${asset.extension} for ${label}` : `View ${label} releases on GitHub`}>
+              <DownloadButton
+                platform={platform}
+                label={label}
+                assets={assets}
+                pill
+                aria-label={assets[0] ? `Download ${assets[0].extension} for ${label}` : `View ${label} releases on GitHub`}
+              >
                 <Icon name="download" />
-                <span>{asset ? `Download ${asset.extension}` : "View on GitHub"}</span>
-              </a>
+                <span>{assets[0] ? `Download ${assets[0].extension}` : "View on GitHub"}</span>
+              </DownloadButton>
               <p class="platform-note">
-                {asset && <span class="mono">{getFileSize(asset.size)} · </span>}GitHub sign-in required
+                {assets[0] && <span class="mono">{getFileSize(assets[0].size)} · </span>}GitHub sign-in required
               </p>
             </li>
           ))
@@ -120,13 +127,6 @@ const faqs = [
       <h2 class="heading" id="roadmap-heading">What’s next</h2>
 
       <div class="bento">
-        <article class="tile plan-main">
-          <div>
-            <div class="row row-between plan-top"><span class="mono">v3.0</span><span class="chip chip-accent">Coming</span></div>
-            <h3>v3.0 — rewritten in Tauri + Rust</h3>
-          </div>
-          <p class="plan-status mono">In progress</p>
-        </article>
         <article class="tile plan-next">
           <div>
             <div class="row row-between plan-top"><span class="mono">Next</span><span class="chip">Planned</span></div>
@@ -225,12 +225,15 @@ const faqs = [
     color: var(--text-secondary);
   }
 
-  .platform .btn {
+  .platform :global(.download) {
     margin-top: auto;
+  }
+
+  .platform :global(.btn) {
     background: var(--bg-nested);
   }
 
-  .platform .btn:hover {
+  .platform :global(.btn:hover) {
     background: var(--bg-hover);
   }
 
@@ -254,17 +257,17 @@ const faqs = [
   }
 
   .platform.is-featured .platform-icon,
-  .platform.is-featured .btn {
+  .platform.is-featured :global(.btn) {
     border-color: transparent;
     background: var(--text-primary);
     color: var(--on-accent);
   }
 
-  .platform.is-featured .btn:hover {
+  .platform.is-featured :global(.btn:hover) {
     background: #fff;
   }
 
-  .platform.is-featured .btn:focus-visible {
+  .platform.is-featured :global(.btn:focus-visible) {
     outline-color: var(--on-accent);
   }
 
@@ -337,12 +340,8 @@ const faqs = [
     font-size: 0.8125rem;
   }
 
-  .plan-main {
-    grid-column: span 8;
-  }
-
   .plan-next {
-    grid-column: span 4;
+    grid-column: 1 / -1;
   }
 
   .plan-top {
@@ -359,12 +358,6 @@ const faqs = [
 
   .tile h3 + p {
     margin-top: 0.5rem;
-  }
-
-  .plan-status {
-    padding-top: 1rem;
-    border-top: 1px solid var(--border);
-    font-size: 0.8125rem;
   }
 
   .faqs {
@@ -399,11 +392,6 @@ const faqs = [
       grid-template-columns: 1fr;
     }
 
-    .plan-main,
-    .plan-next {
-      grid-column: 1 / -1;
-    }
-
     .faqs > div + div {
       border-top: 1px solid var(--border);
       border-left: 0;
@@ -422,6 +410,16 @@ const faqs = [
     .highlights li {
       flex-direction: column;
       gap: 0.25rem;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .platform {
+      padding: 1rem;
+    }
+
+    .platform :global(.download > a) {
+      padding-inline: 0.75rem;
     }
   }
 </style>

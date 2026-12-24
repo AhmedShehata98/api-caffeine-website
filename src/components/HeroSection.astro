@@ -11,7 +11,7 @@ interface Props {
 const { release } = Astro.props;
 
 const packages = Object.fromEntries(
-  getPlatformDownloads(release?.assets ?? []).flatMap(({ platform, label, asset }) =>
+  getPlatformDownloads(release?.assets ?? []).flatMap(({ platform, label, assets: [asset] }) =>
     asset
       ? [[platform, { url: asset.url, label, details: `${asset.extension} · ${getFileSize(asset.size)}` }]]
       : [],
